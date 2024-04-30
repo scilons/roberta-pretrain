@@ -1,0 +1,81 @@
+import json
+from collections.abc import Mapping
+from dataclasses import dataclass
+from logging import Logger
+from typing import TYPE_CHECKING, Any
+
+from datasets import load_from_disk
+from transformers import (
+    AutoTokenizer,
+    DataCollatorForLanguageModeling,
+    RobertaConfig,
+    RobertaForMaskedLM,
+    Trainer,
+    TrainingArguments,
+    set_seed,
+)
+
+from roberta_pretrain.dataset import SplitKey
+
+if TYPE_CHECKING:
+    from transformers import PreTrainedTokenizerFast
+
+
+@dataclass(frozen=True)
+class RobertaTrainer:
+    seed: int
+    dataset_dir: str
+    tokenizer_name: str
+    model_params: Mapping[str, Any]
+    training_params: Mapping[str, Any]
+    model_dir: str
+    checkpoint_dir: str
+    masking_prob: float
+    metrics_file: str
+    resume: bool
+    logger: Logger
+
+    def run(self) -> None:
+        set_seed(self.seed)
+
+        datasets = load_from_disk(self.dataset_dir)
+
+        tokenizer: PreTrainedTokenizerFast = AutoTokenizer.from_pretrained(
+            self.tokenizer_name
+        )
+
+        model_config = RobertaConfig(
+            vocab_size=tokenizer.vocab_size, **self.model_params
+        )
+        model = RobertaForMaskedLM(model_config)
+
+        # NOTE: We might want to use `DataCollatorForWholeWordMask`.
+        # https://huggingface.co/docs/transformers/main_classes/data_collator#transformers.DataCollatorForWholeWordMask
+        data_collator = DataCollatorForLanguageModeling(
+            tokenizer=tokenizer, mlm=True, mlm_probability=self.masking_prob
+        )
+
+        training_args = TrainingArguments(
+            seed=self.seed,
+            output_dir=self.checkpoint_dir,
+            **self.training_params,
+        )
+        trainer = Trainer(
+            model=model,
+            args=training_args,
+            data_collator=data_collator,
+            train_dataset=datasets[SplitKey.train],
+            eval_dataset=datasets[SplitKey.valid],
+        )
+
+        trainer.train(resume_from_checkpoint=self.resume)
+
+        metrics = trainer.evaluate(
+            eval_dataset=datasets[SplitKey.test], metric_key_prefix="test"
+        )
+
+        with open(self.metrics_file, "w") as f:
+            json.dump(metrics, f, indent=2)
+
+        trainer.save_model(self.model_dir)
+        tokenizer.save_pretrained(self.model_dir)
