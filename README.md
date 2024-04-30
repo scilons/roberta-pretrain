@@ -27,7 +27,11 @@ python -m roberta_pretrain.commands.dataset \
     --max-length 510
 ```
 
-### [WIP] Pre-training
+Notes
+
+- `--max-length` needs to be smaller than `max_position_embeddings` in training.toml by 2 at least.
+
+### Pre-training
 
 ```bash
 python -m roberta_pretrain.commands.train \
@@ -38,3 +42,7 @@ python -m roberta_pretrain.commands.train \
     --checkpoint checkpoints \
     --output model
 ```
+
+Notes
+
+- Customize `configs/training.toml` to change training configurations

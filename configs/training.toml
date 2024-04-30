@@ -1,7 +1,7 @@
 # Ref: https://arxiv.org/pdf/1907.11692.pdf
 
 [model]
-max_position_embeddings = 256
+max_position_embeddings = 512
 
 [training]
 # 4 GPUs * 32 * 2 grad accumulation = 256

@@ -1,6 +1,0 @@
-[model]
-max_position_embeddings = 512
-
-[training]
-max_steps = 1
-save_steps = 1
