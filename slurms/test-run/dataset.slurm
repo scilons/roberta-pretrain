@@ -2,7 +2,6 @@
 #SBATCH --ntasks=1
 #SBATCH --time=5:00:00
 #SBATCH --mem=32gb
-#SBATCH --mail-type=ALL
 #SBATCH --output=logs/%j.out
 #SBATCH --error=logs/%j.err
 
