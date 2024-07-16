@@ -14,7 +14,8 @@ class SplitKey(StrEnum):
 
 
 def load_dataset(ds: str, split: SplitKey) -> Dataset:
-    return hf_load_dataset(ds, "en", split=split)
+    subset = "en" if ds == "malteos/tmp4b" else "eng_latn"
+    return hf_load_dataset(ds, subset, split=split)
 
 
 @dataclass(frozen=True)
