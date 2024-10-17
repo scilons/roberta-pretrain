@@ -42,7 +42,7 @@ def parse_args() -> Config:
     args = parser.parse_args()
 
     return Config(
-        dataset_with_range=args.datasets,
+        dataset_with_range=args.dataset_with_range,
         tokenizer_name=args.tokenizer,
         dataset_dir=args.output_dir,
         max_length=args.max_length,
