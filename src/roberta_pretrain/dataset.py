@@ -27,9 +27,9 @@ class DatasetWithRange:
             "`_end` must be smaller than 0, "
             + f"but now it's {self._end}"
         )
-        assert self._end <= self._start , (
-            "`_end` must be smaller than 0, "
-            + f"but now it's {self._end}"
+        assert self._end >= self._start , (
+            "`_end` must be larger than 0, "
+            + f"but now it's start: {self._start}, end: {self._end}."
         )
 
     def to_hf_string(self, split: SplitKey) -> str:
