@@ -1,8 +1,7 @@
-from collections.abc import Sequence
 from dataclasses import dataclass
 from enum import StrEnum
 
-from datasets import Dataset, DatasetDict, concatenate_datasets
+from datasets import Dataset, DatasetDict
 from datasets import load_dataset as hf_load_dataset
 from transformers import AutoTokenizer
 
@@ -13,24 +12,58 @@ class SplitKey(StrEnum):
     test = "test"
 
 
-def load_dataset(ds: str, split: SplitKey) -> Dataset:
-    subset = "en" if ds == "malteos/tmp4b" else "eng_latn"
-    return hf_load_dataset(ds, subset, split=split)
+@dataclass
+class DatasetWithRange:
+    dataset: str
+    _start: int
+    _end: int
+
+    def __post_init__(self) -> None:
+        assert self._start >= 0, (
+            "`_start` must be larger than 0, "
+            + f"but now it's {self._start}"
+        )
+        assert self._end <= 100 , (
+            "`_end` must be smaller than 0, "
+            + f"but now it's {self._end}"
+        )
+        assert self._end <= self._start , (
+            "`_end` must be smaller than 0, "
+            + f"but now it's {self._end}"
+        )
+
+    def to_hf_string(self, split: SplitKey) -> str:
+        return f"{split}[{self._start}%:{self._end}%]"
+
+    @classmethod
+    def parse_args(cls, arg: str) -> "DatasetWithRange":
+        # Example: dataset_name:10-90
+        parts = arg.split(":")
+        dataset_name = parts[0]
+        _range = parts[1]
+        range_parts = _range.split("-")
+        _start = int(range_parts[0])
+        _end = int(range_parts[1])
+        return cls(
+            dataset=dataset_name,
+            _start=_start,
+            _end=_end
+        )
+
+
+def load_dataset(dataset_with_range: DatasetWithRange) -> Dataset:
+    return hf_load_dataset(dataset_with_range.dataset, split=dataset_with_range.to_hf_string())
 
 
 @dataclass(frozen=True)
 class DatasetBuilder:
-    datasets: Sequence[str]
+    dataset_with_range: DatasetWithRange
     tokenizer_name: str
     dataset_dir: str
     max_length: int
 
     def run(self) -> None:
-        dataset_li = []
-        for ds in self.datasets:
-            dataset_li.append(load_dataset(ds, SplitKey.train))
-
-        dataset = concatenate_datasets(dataset_li)
+        dataset = load_dataset(self.dataset_with_range)
         dataset = dataset.select_columns(["text"])
         dataset = dataset.shuffle(seed=1122)
 

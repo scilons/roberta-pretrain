@@ -1,13 +1,12 @@
 from argparse import ArgumentParser
-from collections.abc import Sequence
 from dataclasses import dataclass
 
-from roberta_pretrain.dataset import DatasetBuilder
+from roberta_pretrain.dataset import DatasetBuilder, DatasetWithRange
 
 
 @dataclass(frozen=True)
 class Config:
-    datasets: Sequence[str]
+    dataset_with_range: DatasetWithRange
     tokenizer_name: str
     dataset_dir: str
     max_length: int
@@ -16,10 +15,11 @@ class Config:
 def parse_args() -> Config:
     parser = ArgumentParser()
     parser.add_argument(
-        "--datasets",
-        nargs="+",
-        type=str,
+        "--dataset-with-range",
+        type=DatasetWithRange.parse_args,
         required=True,
+        help="example: dataset_name:10-20."
+             + "This will take from 10% to 20% of the dataset."
     )
     parser.add_argument(
         "--tokenizer",
@@ -42,7 +42,7 @@ def parse_args() -> Config:
     args = parser.parse_args()
 
     return Config(
-        datasets=args.datasets,
+        dataset_with_range=args.datasets,
         tokenizer_name=args.tokenizer,
         dataset_dir=args.output_dir,
         max_length=args.max_length,
@@ -51,7 +51,7 @@ def parse_args() -> Config:
 
 def run(config: Config) -> None:
     builder = DatasetBuilder(
-        datasets=config.datasets,
+        dataset_with_range=config.dataset_with_range,
         tokenizer_name=config.tokenizer_name,
         dataset_dir=config.dataset_dir,
         max_length=config.max_length,

@@ -1,6 +1,6 @@
 #!/bin/bash
 #SBATCH --ntasks=1
-#SBATCH --time=5:00:00
+#SBATCH --time=00:30:00
 #SBATCH --mem=32gb
 #SBATCH --output=logs/%j.out
 #SBATCH --error=logs/%j.err
@@ -9,7 +9,7 @@ export PYTHONPATH="."
 export CUBLAS_WORKSPACE_CONFIG=:4096:8
 
 srun ./env/bin/python -m roberta_pretrain.commands.dataset \
-    --dataset "rahular/simple-wikipedia" \
+    --dataset "scilons/texts_pq_3-deduped-Eng_Latn:0-1" \
     --tokenizer "FacebookAI/roberta-base" \
     --output-dir ./datasets/test-run/ \
-    --max-length 64
+    --max-length 32
