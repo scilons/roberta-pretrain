@@ -52,7 +52,7 @@ class DatasetWithRange:
 
 
 def load_dataset(dataset_with_range: DatasetWithRange) -> Dataset:
-    return hf_load_dataset(dataset_with_range.dataset, split=dataset_with_range.to_hf_string())
+    return hf_load_dataset(dataset_with_range.dataset, split=dataset_with_range.to_hf_string(SplitKey.train))
 
 
 @dataclass(frozen=True)
