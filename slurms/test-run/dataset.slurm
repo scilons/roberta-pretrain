@@ -7,6 +7,7 @@
 
 export PYTHONPATH="."
 export CUBLAS_WORKSPACE_CONFIG=:4096:8
+export HF_HOME="./.cache/huggingface/"
 
 srun ./env/bin/python -m roberta_pretrain.commands.dataset \
     --dataset "scilons/texts_pq_3-deduped-Eng_Latn:0-1" \
