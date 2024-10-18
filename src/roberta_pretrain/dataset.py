@@ -1,6 +1,7 @@
 from dataclasses import dataclass
 from enum import StrEnum
 
+import datasets
 from datasets import Dataset, DatasetDict
 from datasets import load_dataset as hf_load_dataset
 from transformers import AutoTokenizer
@@ -52,7 +53,10 @@ class DatasetWithRange:
 
 
 def load_dataset(dataset_with_range: DatasetWithRange) -> Dataset:
-    return hf_load_dataset(dataset_with_range.dataset, split=dataset_with_range.to_hf_string(SplitKey.train))
+    return hf_load_dataset(dataset_with_range.dataset,
+                           split=dataset_with_range.to_hf_string(SplitKey.train),
+                           features=datasets.Features({"text": datasets.Sequence(datasets.Value("string"))})
+                           )
 
 
 @dataclass(frozen=True)
