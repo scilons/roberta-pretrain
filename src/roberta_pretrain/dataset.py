@@ -1,7 +1,6 @@
 from dataclasses import dataclass
 from enum import StrEnum
 
-import datasets
 from datasets import Dataset, DatasetDict
 from datasets import load_dataset as hf_load_dataset
 from transformers import AutoTokenizer
@@ -21,14 +20,12 @@ class DatasetWithRange:
 
     def __post_init__(self) -> None:
         assert self._start >= 0, (
-            "`_start` must be larger than 0, "
-            + f"but now it's {self._start}"
+            "`_start` must be larger than 0, " + f"but now it's {self._start}"
         )
-        assert self._end <= 100 , (
-            "`_end` must be smaller than 0, "
-            + f"but now it's {self._end}"
+        assert self._end <= 100, (
+            "`_end` must be smaller than 0, " + f"but now it's {self._end}"
         )
-        assert self._end >= self._start , (
+        assert self._end >= self._start, (
             "`_end` must be larger than 0, "
             + f"but now it's start: {self._start}, end: {self._end}."
         )
@@ -45,18 +42,15 @@ class DatasetWithRange:
         range_parts = _range.split("-")
         _start = int(range_parts[0])
         _end = int(range_parts[1])
-        return cls(
-            dataset=dataset_name,
-            _start=_start,
-            _end=_end
-        )
+        return cls(dataset=dataset_name, _start=_start, _end=_end)
 
 
 def load_dataset(dataset_with_range: DatasetWithRange) -> Dataset:
-    return hf_load_dataset(dataset_with_range.dataset,
-                           split=dataset_with_range.to_hf_string(SplitKey.train),
-                           columns=["text"],
-                           )
+    return hf_load_dataset(
+        dataset_with_range.dataset,
+        split=dataset_with_range.to_hf_string(SplitKey.train),
+        columns=["text"],
+    )
 
 
 @dataclass(frozen=True)

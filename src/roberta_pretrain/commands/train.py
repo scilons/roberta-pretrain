@@ -14,7 +14,7 @@ from roberta_pretrain.utils import get_logger
 @dataclass(frozen=True)
 class Config:
     seed: int
-    dataset_dir: str
+    dataset_dirs: list[str]
     checkpoint_dir: str
     model_dir: str
     tokenizer_name: str
@@ -53,10 +53,11 @@ def parse_args(logger: Logger) -> Config:
         help="a tokenizer name or a path to a tokenizer",
     )
     parser.add_argument(
-        "--dataset",
+        "--datasets",
         type=str,
+        nargs="+",
         required=True,
-        help="a directory path to a tokenized dataset",
+        help="a list of directory paths to a tokenized dataset",
     )
     parser.add_argument(
         "--checkpoint", type=str, required=True, help="a checkpoint directory path"
@@ -92,7 +93,7 @@ def parse_args(logger: Logger) -> Config:
     return Config(
         seed=args.seed,
         tokenizer_name=args.tokenizer,
-        dataset_dir=args.dataset,
+        dataset_dirs=args.datasets,
         checkpoint_dir=args.checkpoint,
         model_dir=args.output,
         params=params,
@@ -106,7 +107,7 @@ def run(config: Config, logger: Logger) -> None:
 
     trainer = RobertaTrainer(
         seed=config.seed,
-        dataset_dir=config.dataset_dir,
+        dataset_dirs=config.dataset_dirs,
         tokenizer_name=config.tokenizer_name,
         model_params=config.model_params,
         training_params=config.training_params,

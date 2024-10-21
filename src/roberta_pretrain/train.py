@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from logging import Logger
 from typing import TYPE_CHECKING, Any
 
-from datasets import load_from_disk
+from datasets import concatenate_datasets, load_from_disk
 from transformers import (
     AutoTokenizer,
     DataCollatorForLanguageModeling,
@@ -24,7 +24,7 @@ if TYPE_CHECKING:
 @dataclass(frozen=True)
 class RobertaTrainer:
     seed: int
-    dataset_dir: str
+    dataset_dirs: list[str]
     tokenizer_name: str
     model_params: Mapping[str, Any]
     training_params: Mapping[str, Any]
@@ -38,7 +38,9 @@ class RobertaTrainer:
     def run(self) -> None:
         set_seed(self.seed)
 
-        datasets = load_from_disk(self.dataset_dir)
+        datasets = concatenate_datasets(
+            [load_from_disk(_dir) for _dir in self.dataset_dirs]
+        )
 
         tokenizer: PreTrainedTokenizerFast = AutoTokenizer.from_pretrained(
             self.tokenizer_name

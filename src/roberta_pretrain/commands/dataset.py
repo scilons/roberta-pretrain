@@ -19,7 +19,7 @@ def parse_args() -> Config:
         type=DatasetWithRange.parse_args,
         required=True,
         help="example: dataset_name:10-20."
-             + "This will take from 10% to 20% of the dataset."
+        + "This will take from 10% to 20% of the dataset.",
     )
     parser.add_argument(
         "--tokenizer",
