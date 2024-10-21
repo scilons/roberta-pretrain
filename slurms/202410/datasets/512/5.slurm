@@ -1,6 +1,7 @@
 #!/bin/bash
 #SBATCH --ntasks=1
 #SBATCH --time=10:00:00
+#SBATCH --partition=cpu-single
 #SBATCH --mem=32gb
 #SBATCH --output=logs/%j.out
 #SBATCH --error=logs/%j.err
