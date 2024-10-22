@@ -1,6 +1,6 @@
 #!/bin/bash
 #SBATCH --mail-user=sotaro.takeshita@uni-mannheim.de
-#SBATCH --partition=single
+#SBATCH --partition=gpu-single
 #SBATCH --ntasks=1
 #SBATCH --time=05:00:00
 #SBATCH --mem=240gb
