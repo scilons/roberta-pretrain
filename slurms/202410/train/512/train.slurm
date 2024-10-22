@@ -2,7 +2,7 @@
 #SBATCH --mail-user=sotaro.takeshita@uni-mannheim.de
 #SBATCH --partition=gpu-single
 #SBATCH --ntasks=1
-#SBATCH --time=05:00:00
+#SBATCH --time=24:00:00
 #SBATCH --mem=240gb
 #SBATCH --gres=gpu:A100:2
 #SBATCH --nodes=1
@@ -20,8 +20,8 @@ module load devel/cuda
 
 srun ./env/bin/python -m roberta_pretrain.commands.train \
     --seed 1122 \
-    --config ./configs/3-layer-roberta.toml \
+    --config ./configs/training.toml \
     --tokenizer "FacebookAI/roberta-base" \
-    --datasets "./datasets/202410/1" \
-    --checkpoint ./outputs/202410/debug/checkpoint \
-    --output ./outputs/202410/debug/model \
+    --datasets "./datasets/202410/1" "./datasets/202410/2" "./datasets/202410/3" "./datasets/202410/4" "./datasets/202410/5" \
+    --checkpoint ./outputs/202410/checkpoint \
+    --output ./outputs/202410/model \
