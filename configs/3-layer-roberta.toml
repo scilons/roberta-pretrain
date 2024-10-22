@@ -1,11 +1,11 @@
 # Ref: https://arxiv.org/pdf/1907.11692.pdf
 
 [model]
-max_position_embeddings = 64
-hidden_size = 256
+max_position_embeddings = 514
+hidden_size = 128
 num_hidden_layers = 3
 num_attention_heads = 3
-intermediate_size = 1024
+intermediate_size = 256
 
 [training]
 # 4 GPUs * 32 * 2 grad accumulation = 256
