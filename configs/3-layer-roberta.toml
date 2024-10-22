@@ -4,7 +4,7 @@
 max_position_embeddings = 514
 hidden_size = 128
 num_hidden_layers = 3
-num_attention_heads = 3
+num_attention_heads = 1
 intermediate_size = 256
 
 [training]
