@@ -38,9 +38,10 @@ class RobertaTrainer:
     def run(self) -> None:
         set_seed(self.seed)
 
-        datasets = concatenate_datasets(
-            [load_from_disk(_dir) for _dir in self.dataset_dirs]
-        )
+        datasets = [load_from_disk(_dir) for _dir in self.dataset_dirs]
+        train_dataset = concatenate_datasets([d[SplitKey.train] for d in datasets])
+        eval_dataset = concatenate_datasets([d[SplitKey.valid] for d in datasets])
+        test_dataset = concatenate_datasets([d[SplitKey.test] for d in datasets])
 
         tokenizer: PreTrainedTokenizerFast = AutoTokenizer.from_pretrained(
             self.tokenizer_name
@@ -66,15 +67,13 @@ class RobertaTrainer:
             model=model,
             args=training_args,
             data_collator=data_collator,
-            train_dataset=datasets[SplitKey.train],
-            eval_dataset=datasets[SplitKey.valid],
+            train_dataset=train_dataset,
+            eval_dataset=eval_dataset,
         )
 
         trainer.train(resume_from_checkpoint=self.resume)
 
-        metrics = trainer.evaluate(
-            eval_dataset=datasets[SplitKey.test], metric_key_prefix="test"
-        )
+        metrics = trainer.evaluate(eval_dataset=test_dataset, metric_key_prefix="test")
 
         with open(self.metrics_file, "w") as f:
             json.dump(metrics, f, indent=2)
