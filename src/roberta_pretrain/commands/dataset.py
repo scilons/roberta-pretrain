@@ -9,7 +9,7 @@ class Config:
     dataset_with_range: DatasetWithRange
     tokenizer_name: str
     dataset_dir: str
-    max_length: int
+    max_length: int | None
 
 
 def parse_args() -> Config:
@@ -36,7 +36,8 @@ def parse_args() -> Config:
     parser.add_argument(
         "--max-length",
         type=int,
-        required=True,
+        default=None,
+        required=False,
         help="number of max length.",
     )
     args = parser.parse_args()

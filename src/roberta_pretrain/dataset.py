@@ -58,7 +58,7 @@ class DatasetBuilder:
     dataset_with_range: DatasetWithRange
     tokenizer_name: str
     dataset_dir: str
-    max_length: int
+    max_length: int | None
 
     def run(self) -> None:
         dataset = load_dataset(self.dataset_with_range)
@@ -66,9 +66,16 @@ class DatasetBuilder:
         dataset = dataset.shuffle(seed=1122)
 
         tokenizer = AutoTokenizer.from_pretrained(self.tokenizer_name)
-        dataset = dataset.map(
-            lambda x: tokenizer(x["text"], max_length=self.max_length, truncation=True)
-        )
+
+        if self.max_length:
+            dataset = dataset.map(
+                lambda x: tokenizer(
+                    x["text"], max_length=self.max_length, truncation=True
+                )
+            )
+        else:
+            dataset = dataset.map(lambda x: tokenizer(x["text"]))
+
         dataset = dataset.remove_columns("text")
 
         train_testvalid = dataset.train_test_split(test_size=0.2)
