@@ -4,9 +4,9 @@
 #SBATCH --ntasks=1
 #SBATCH --time=00:30:00
 #SBATCH --mem=240gb
-#SBATCH --gres=gpu:A100:2
+#SBATCH --gres=gpu:1
 #SBATCH --nodes=1
-#SBATCH --ntasks-per-node=2
+#SBATCH --ntasks-per-node=1
 #SBATCH --mail-type=ALL
 #SBATCH --output=logs/%j.out
 #SBATCH --error=logs/%j.err
@@ -25,3 +25,4 @@ srun ./env/bin/python -m roberta_pretrain.commands.train \
     --datasets "./datasets/202410/1" \
     --checkpoint ./outputs/202410/debug/phi3/checkpoint \
     --output ./outputs/202410/debug/phi3/model \
+    --is-phi3
