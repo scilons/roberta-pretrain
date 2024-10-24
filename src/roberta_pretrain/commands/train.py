@@ -7,7 +7,7 @@ from dataclasses import asdict, dataclass
 from logging import Logger
 from typing import Any, cast
 
-from roberta_pretrain.train import RobertaTrainer
+from roberta_pretrain.train import Phi3Trainer, RobertaTrainer
 from roberta_pretrain.utils import get_logger
 
 
@@ -21,6 +21,7 @@ class Config:
     params: Mapping[str, Any]
     masking_prob: float
     resume: bool
+    is_phi3: bool = False
     metric_filename: str = "metrics.json"
 
     def pretty(self) -> str:
@@ -80,6 +81,12 @@ def parse_args(logger: Logger) -> Config:
         action="store_true",
         help="Whether to resume from the checkpoint",
     )
+    parser.add_argument(
+        "--is-phi3",
+        default=False,
+        action="store_true",
+        help="Use Phi3 model",
+    )
 
     args = parser.parse_args()
 
@@ -99,25 +106,42 @@ def parse_args(logger: Logger) -> Config:
         params=params,
         masking_prob=args.masking_prob,
         resume=args.resume,
+        is_phi3=args.is_phi3,
     )
 
 
 def run(config: Config, logger: Logger) -> None:
     logger.info(config.pretty())
 
-    trainer = RobertaTrainer(
-        seed=config.seed,
-        dataset_dirs=config.dataset_dirs,
-        tokenizer_name=config.tokenizer_name,
-        model_params=config.model_params,
-        training_params=config.training_params,
-        model_dir=config.model_dir,
-        checkpoint_dir=config.checkpoint_dir,
-        masking_prob=config.masking_prob,
-        metrics_file=config.metric_file,
-        resume=config.resume,
-        logger=logger,
-    )
+    trainer: RobertaTrainer | Phi3Trainer
+    if not config.is_phi3:
+        trainer = RobertaTrainer(
+            seed=config.seed,
+            dataset_dirs=config.dataset_dirs,
+            tokenizer_name=config.tokenizer_name,
+            model_params=config.model_params,
+            training_params=config.training_params,
+            model_dir=config.model_dir,
+            checkpoint_dir=config.checkpoint_dir,
+            masking_prob=config.masking_prob,
+            metrics_file=config.metric_file,
+            resume=config.resume,
+            logger=logger,
+        )
+    else:
+        trainer = Phi3Trainer(
+            seed=config.seed,
+            dataset_dirs=config.dataset_dirs,
+            tokenizer_name=config.tokenizer_name,
+            model_params=config.model_params,
+            training_params=config.training_params,
+            model_dir=config.model_dir,
+            checkpoint_dir=config.checkpoint_dir,
+            masking_prob=config.masking_prob,
+            metrics_file=config.metric_file,
+            resume=config.resume,
+            logger=logger,
+        )
     trainer.run()
 
 
