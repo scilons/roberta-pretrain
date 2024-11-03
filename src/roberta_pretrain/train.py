@@ -63,6 +63,7 @@ class RobertaTrainer:
         training_args = TrainingArguments(
             seed=self.seed,
             output_dir=self.checkpoint_dir,
+            save_safetensors=False,
             **self.training_params,
         )
         trainer = Trainer(
@@ -120,6 +121,7 @@ class Phi3Trainer:
         training_args = TrainingArguments(
             seed=self.seed,
             output_dir=self.checkpoint_dir,
+            save_safetensors=False,
             **self.training_params,
         )
         trainer = Trainer(
