@@ -30,3 +30,4 @@ evaluation_strategy = "steps"
 eval_steps = 10_000
 save_steps = 10_000
 logging_steps = 500
+bf16 = true
