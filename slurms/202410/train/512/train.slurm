@@ -18,7 +18,7 @@ export CUBLAS_WORKSPACE_CONFIG=:4096:8
 export HF_HOME="./.cache/huggingface/"
 module load devel/cuda
 
-srun ./env/bin/python -m roberta_pretrain.commands.train \
+srun .venv/bin/python -m roberta_pretrain.commands.train \
     --seed 1122 \
     --config ./configs/training.toml \
     --tokenizer "FacebookAI/roberta-base" \
