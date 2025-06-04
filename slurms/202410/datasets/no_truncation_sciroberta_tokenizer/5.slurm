@@ -13,7 +13,7 @@ export HF_HOME="./.cache/huggingface/"
 srun --container-image=/netscratch/$USER/enroot/python-3.10.17-bookworm-huggingface.sqsh \
     --container-mounts=/netscratch:/netscratch,$HOME:$HOME \
     --container-workdir=/netscratch/lfoppiano/scilons/roberta-pretrain \
-    ./env/bin/python -m roberta_pretrain.commands.dataset \
+    python -m roberta_pretrain.commands.dataset \
     --dataset "scilons/texts_pq_3-deduped-Eng_Latn:80-100" \
     --tokenizer "scilons/sciroberta" \
     --output-dir ./datasets/202506/no_truncation_sciroberta_tokenizer/5/
