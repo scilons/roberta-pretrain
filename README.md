@@ -6,13 +6,19 @@
 
 ## Setup
 
-Execute the commands below:
+Install UV (Assuming bash): 
+```bash
+curl -LsSf https://astral.sh/uv/install.sh | sh
+source $HOME/.local/bin/env
+```
+
+Create the virtual env and sync with the requirements: 
 
 ```bash
 cd roberta-pretrain
-python -m venv env
-source env/bin/activate
-pip install -e ".[dev]"
+uv venv --python 3.11
+source .venv/bin/activate
+uv sync
 ```
 
 ## Usage
@@ -46,3 +52,11 @@ python -m roberta_pretrain.commands.train \
 Notes
 
 - Customize `configs/training.toml` to change training configurations
+
+## DFKI Pegasus
+
+Use the scripts that are located in `slurms/202410/datasets/no_truncation_sciroberta_tokenizer_pegasus`
+
+```bash
+sbatch slurms/202410/datasets/no_truncation_sciroberta_tokenizer_pegasus/1.slurm
+```
