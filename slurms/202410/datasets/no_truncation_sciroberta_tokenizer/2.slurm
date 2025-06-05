@@ -10,7 +10,7 @@
 export PYTHONPATH="."
 export CUBLAS_WORKSPACE_CONFIG=:4096:8
 mkdir -p ./.cache/huggingface
-cp .cache/huggingface/token ./.cache/huggingface
+cp $HOME/.cache/huggingface/token ./.cache/huggingface
 export HF_HOME="./.cache/huggingface/"
 #export HUGGINGFACE_HUB_TOKEN=$(cat ~/.cache/huggingface/token)
 #$read -r HF_TOKEN < ~/.cache/huggingface/token
