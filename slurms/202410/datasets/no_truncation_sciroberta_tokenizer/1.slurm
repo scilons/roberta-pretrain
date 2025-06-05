@@ -4,8 +4,8 @@
 #SBATCH --partition=V100-16GB
 #SBATCH --mem=100gb
 #SBATCH --cpus-per-task=12
-#SBATCH --output=logs/%j.out
-#SBATCH --error=logs/%j.err
+#SBATCH --output=logs/slurm1.out
+#SBATCH --error=logs/slurm1.err
 
 export PYTHONPATH="."
 export CUBLAS_WORKSPACE_CONFIG=:4096:8

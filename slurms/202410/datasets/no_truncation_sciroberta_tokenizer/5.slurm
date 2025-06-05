@@ -3,8 +3,8 @@
 #SBATCH --time=3-00:00:00
 #SBATCH --partition=batch,V100-16GB
 #SBATCH --mem=100gb
-#SBATCH --output=logs/%j.out
-#SBATCH --error=logs/%j.err
+#SBATCH --output=logs/slurm5.out
+#SBATCH --error=logs/slurm5.err
 
 export PYTHONPATH="."
 export CUBLAS_WORKSPACE_CONFIG=:4096:8
