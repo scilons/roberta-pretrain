@@ -3,7 +3,6 @@
 #SBATCH --time=3-00:00:00
 #SBATCH --partition=batch,V100-16GB,V100-32GB
 #SBATCH --mem=100gb
-#SBATCH --cpus-per-task=12
 #SBATCH --output=logs/slurm4.out
 #SBATCH --error=logs/slurm4.err
 
