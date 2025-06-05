@@ -14,7 +14,7 @@ export HF_HOME="./.cache/huggingface/"
 srun --container-image=/netscratch/$USER/enroot/python-3.10.17-bookworm-huggingface.sqsh \
     --container-mounts=/netscratch:/netscratch,$HOME:$HOME \
     --container-workdir=/netscratch/lfoppiano/scilons/roberta-pretrain \
-    python -m roberta_pretrain.commands.dataset \
+    ./env/bin/python -m roberta_pretrain.commands.dataset \
     --dataset "scilons/texts_pq_3-deduped-Eng_Latn:60-80" \
     --tokenizer "scilons/sciroberta" \
     --output-dir ./datasets/202506/no_truncation_sciroberta_tokenizer/4/

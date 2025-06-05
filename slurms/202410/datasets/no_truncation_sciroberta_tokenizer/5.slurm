@@ -10,10 +10,10 @@ export PYTHONPATH="."
 export CUBLAS_WORKSPACE_CONFIG=:4096:8
 export HF_HOME="./.cache/huggingface/"
 
-srun --container-image=/netscratch/$USER/enroot/python-3.10.17-bookworm-huggingface.sqsh \
+srun --container-image=/netscratch/$USER/enroot/python-3.11.13-bookworm-pretrain.sqsh \
     --container-mounts=/netscratch:/netscratch,$HOME:$HOME \
     --container-workdir=/netscratch/lfoppiano/scilons/roberta-pretrain \
-    python -m roberta_pretrain.commands.dataset \
+    ./env/bin/python -m roberta_pretrain.commands.dataset \
     --dataset "scilons/texts_pq_3-deduped-Eng_Latn:80-100" \
     --tokenizer "scilons/sciroberta" \
     --output-dir ./datasets/202506/no_truncation_sciroberta_tokenizer/5/
