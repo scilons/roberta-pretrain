@@ -1,18 +1,24 @@
 #!/bin/bash
 #SBATCH --ntasks=1
 #SBATCH --time=3-00:00:00
-#SBATCH --partition=batch,V100-16GB
+#SBATCH --partition=V100-16GB
 #SBATCH --mem=100gb
+#SBATCH --cpus-per-task=12
 #SBATCH --output=logs/slurm5.out
 #SBATCH --error=logs/slurm5.err
 
 export PYTHONPATH="."
 export CUBLAS_WORKSPACE_CONFIG=:4096:8
+mkdir -p ./.cache/huggingface
+cp .cache/huggingface/token ./.cache/huggingface
 export HF_HOME="./.cache/huggingface/"
+#export HUGGINGFACE_HUB_TOKEN=$(cat ~/.cache/huggingface/token)
+#$read -r HF_TOKEN < ~/.cache/huggingface/token
 
 srun --container-image=/netscratch/$USER/enroot/nvcr.io_nvidia_pytorch_24.06-py3.sqsh-pretrain.sqsh \
     --container-mounts=/netscratch:/netscratch,$HOME:$HOME \
     --container-workdir=/netscratch/lfoppiano/scilons/roberta-pretrain \
+    --export=ALL \
     ./.venv/bin/python -m roberta_pretrain.commands.dataset \
     --dataset "scilons/texts_pq_3-deduped-Eng_Latn:80-100" \
     --tokenizer "scilons/sciroberta" \

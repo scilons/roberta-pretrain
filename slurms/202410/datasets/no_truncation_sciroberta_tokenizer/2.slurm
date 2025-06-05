@@ -9,11 +9,16 @@
 
 export PYTHONPATH="."
 export CUBLAS_WORKSPACE_CONFIG=:4096:8
+mkdir -p ./.cache/huggingface
+cp .cache/huggingface/token ./.cache/huggingface
 export HF_HOME="./.cache/huggingface/"
+#export HUGGINGFACE_HUB_TOKEN=$(cat ~/.cache/huggingface/token)
+#$read -r HF_TOKEN < ~/.cache/huggingface/token
 
 srun --container-image=/netscratch/$USER/enroot/nvcr.io_nvidia_pytorch_24.06-py3.sqsh-pretrain.sqsh \
     --container-mounts=/netscratch:/netscratch,$HOME:$HOME \
     --container-workdir=/netscratch/lfoppiano/scilons/roberta-pretrain \
+    --export=ALL \
     ./.venv/bin/python -m roberta_pretrain.commands.dataset \
     --dataset "scilons/texts_pq_3-deduped-Eng_Latn:20-40" \
     --tokenizer "scilons/sciroberta" \
