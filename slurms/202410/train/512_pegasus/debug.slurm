@@ -16,10 +16,14 @@ export CUBLAS_WORKSPACE_CONFIG=:4096:8
 export HF_HOME="./.cache/huggingface/"
 module load devel/cuda
 
-srun ./.venv/bin/python -m roberta_pretrain.commands.train \
+srun --container-image=/netscratch/$USER/enroot/nvcr.io_nvidia_pytorch_24.06-py3-pretrain-2.sqsh \
+    --container-mounts=/netscratch:/netscratch,$HOME:$HOME \
+    --container-workdir=/netscratch/lfoppiano/scilons/roberta-pretrain \
+    --export=ALL \
+    ./.venv/bin/python -m roberta_pretrain.commands.train \
     --seed 1122 \
-    --config ./configs/3-layer-roberta.toml \
+    --config ./configs/training.toml \
     --tokenizer "scilons/sciroberta" \
     --datasets "./datasets/202506/no_truncation_sciroberta_tokenizer/1" \
     --checkpoint ./outputs/202506/debug/checkpoint \
-    --output ./outputs/202506/debug/model \
+    --output ./outputs/202506/debug/model
