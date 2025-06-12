@@ -17,6 +17,9 @@ from transformers import (
     set_seed,
 )
 
+from roberta_pretrain.custom_data_collator import (
+    TokenLimitedDataCollatorForLanguageModeling,
+)
 from roberta_pretrain.dataset import SplitKey
 
 if TYPE_CHECKING:
@@ -56,8 +59,14 @@ class RobertaTrainer:
 
         # NOTE: We might want to use `DataCollatorForWholeWordMask`.
         # https://huggingface.co/docs/transformers/main_classes/data_collator#transformers.DataCollatorForWholeWordMask
-        data_collator = DataCollatorForLanguageModeling(
-            tokenizer=tokenizer, mlm=True, mlm_probability=self.masking_prob
+        # data_collator = DataCollatorForLanguageModeling(
+        #     tokenizer=tokenizer, mlm=True, mlm_probability=self.masking_prob
+        # )
+        data_collator = TokenLimitedDataCollatorForLanguageModeling(
+            tokenizer=tokenizer,
+            mlm=True,
+            mlm_probability=self.masking_prob,
+            max_length=512,
         )
 
         training_args = TrainingArguments(
