@@ -1,4 +1,5 @@
 #!/bin/bash
+#SBATCH --mail-user=lufo02@dfki.de
 #SBATCH --ntasks=1
 #SBATCH --time=3-00:00:00
 #SBATCH --partition=batch,V100-16GB,V100-32GB
@@ -14,7 +15,7 @@ export HF_HOME="./.cache/huggingface/"
 #export HUGGINGFACE_HUB_TOKEN=$(cat ~/.cache/huggingface/token)
 #$read -r HF_TOKEN < ~/.cache/huggingface/token
 
-srun --container-image=/netscratch/$USER/enroot/nvcr.io_nvidia_pytorch_24.06-py3.sqsh-pretrain.sqsh \
+srun --container-image=/netscratch/$USER/enroot/nvcr.io_nvidia_pytorch_24.06-py3-pretrain.sqsh \
     --container-mounts=/netscratch:/netscratch,$HOME:$HOME \
     --container-workdir=/netscratch/lfoppiano/scilons/roberta-pretrain \
     --export=ALL \
