@@ -1,5 +1,6 @@
 #!/bin/bash
 #SBATCH --mail-user=lufo02@dfki.de
+#SBATCH --mail-type=ALL
 #SBATCH --ntasks=1
 #SBATCH --time=3-00:00:00
 #SBATCH --partition=batch,V100-16GB,V100-32GB
