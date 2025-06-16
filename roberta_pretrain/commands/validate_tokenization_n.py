@@ -8,7 +8,7 @@ import math
 def analyze_dataset_chunk(args, dataset_chunk, tokenizer_vocab_size, start_idx=0):
     max_id_seen = -1
     violations = []
-    for i, item in enumerate(dataset_chunk):
+    for i, item in tqdm(enumerate(dataset_chunk)):
         global_idx = start_idx + i
         if args.max_samples and global_idx >= args.max_samples:
             break
@@ -97,10 +97,10 @@ def analyze_dataset(args, dataset, tokenizer_vocab_size):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Check for invalid token IDs in a tokenized dataset.")
-    parser.add_argument("--dataset_path", type=str, required=True, help="Path to the tokenized dataset")
+    parser.add_argument("--dataset-path", type=str, required=True, help="Path to the tokenized dataset")
     parser.add_argument("--tokenizer_name", type=str, required=True, help="Tokenizer to use (e.g., scilons/sciroberta)")
     parser.add_argument("--max_samples", type=int, default=None, help="Maximum number of samples to scan")
     parser.add_argument("--verbose", action="store_true", help="Print details for every invalid sample")
-    parser.add_argument("--num_workers", type=int, default=4, help="Number of parallel workers to use")
+    parser.add_argument("--num-workers", type=int, default=4, help="Number of parallel workers to use")
     args = parser.parse_args()
     main(args)
