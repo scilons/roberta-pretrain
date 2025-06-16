@@ -98,8 +98,8 @@ def analyze_dataset(args, dataset, tokenizer_vocab_size):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Check for invalid token IDs in a tokenized dataset.")
     parser.add_argument("--dataset-path", type=str, required=True, help="Path to the tokenized dataset")
-    parser.add_argument("--tokenizer_name", type=str, required=True, help="Tokenizer to use (e.g., scilons/sciroberta)")
-    parser.add_argument("--max_samples", type=int, default=None, help="Maximum number of samples to scan")
+    parser.add_argument("--tokenizer-name", type=str, required=True, help="Tokenizer to use (e.g., scilons/sciroberta)")
+    parser.add_argument("--max-samples", type=int, default=None, help="Maximum number of samples to scan")
     parser.add_argument("--verbose", action="store_true", help="Print details for every invalid sample")
     parser.add_argument("--num-workers", type=int, default=4, help="Number of parallel workers to use")
     args = parser.parse_args()
