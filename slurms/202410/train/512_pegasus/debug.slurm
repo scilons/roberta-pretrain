@@ -16,7 +16,7 @@ export CUBLAS_WORKSPACE_CONFIG=:4096:8
 export HF_HOME="./.cache/huggingface/"
 module load devel/cuda
 
-srun --container-image=/netscratch/$USER/enroot/nvcr.io_nvidia_pytorch_24.06-py3-pretrain-2.sqsh \
+srun --container-image=/netscratch/$USER/enroot/nvcr.io_nvidia_pytorch_24.06-py3-pretrain_with_sotaro.sqsh \
     --container-mounts=/netscratch:/netscratch,$HOME:$HOME \
     --container-workdir=/netscratch/lfoppiano/scilons/roberta-pretrain \
     --export=ALL \
