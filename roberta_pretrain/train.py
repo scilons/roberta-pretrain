@@ -102,32 +102,139 @@ class RobertaTrainer:
             collate_fn=data_collator,
         )
 
+        # Setup device and model
         device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
         if torch.cuda.device_count() > 1:
             model = torch.nn.DataParallel(model)
         model.to(device)
-
-        optimizer = torch.optim.AdamW(
-            model.parameters(), lr=self.training_params.get("learning_rate", 5e-5)
-        )
+        
+        # Setup mixed precision training
+        scaler = torch.cuda.amp.GradScaler(enabled=self.training_params.get("fp16", False))
+        
+        # Training parameters
+        learning_rate = self.training_params.get("learning_rate", 5e-5)
         num_epochs = self.training_params.get("num_train_epochs", 3)
+        gradient_accumulation_steps = self.training_params.get("gradient_accumulation_steps", 1)
+        max_grad_norm = self.training_params.get("max_grad_norm", 1.0)
+        
+        # Optimizer
+        no_decay = ["bias", "LayerNorm.weight"]
+        optimizer_grouped_parameters = [
+            {
+                "params": [p for n, p in model.named_parameters() 
+                          if not any(nd in n for nd in no_decay)],
+                "weight_decay": self.training_params.get("weight_decay", 0.0),
+            },
+            {
+                "params": [p for n, p in model.named_parameters() 
+                          if any(nd in n for nd in no_decay)],
+                "weight_decay": 0.0,
+            },
+        ]
+        
+        optimizer = torch.optim.AdamW(
+            optimizer_grouped_parameters, 
+            lr=learning_rate,
+            eps=self.training_params.get("adam_epsilon", 1e-8),
+        )
+        
+        # Learning rate scheduler
+        num_training_steps = (len(train_loader) // gradient_accumulation_steps) * num_epochs
+        scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(
+            optimizer, 
+            T_max=num_training_steps,
+            eta_min=self.training_params.get("min_lr", 0.0)
+        )
+        
+        # Load checkpoint if resuming
+        start_epoch = 0
+        if self.resume and os.path.exists(os.path.join(self.checkpoint_dir, "checkpoint.pt")):
+            checkpoint = torch.load(os.path.join(self.checkpoint_dir, "checkpoint.pt"))
+            model.load_state_dict(checkpoint['model_state_dict'])
+            optimizer.load_state_dict(checkpoint['optimizer_state_dict'])
+            scheduler.load_state_dict(checkpoint['scheduler_state_dict'])
+            start_epoch = checkpoint['epoch']
+            scaler.load_state_dict(checkpoint['scaler_state_dict'])
+            self.logger.info(f"Resuming training from epoch {start_epoch}")
 
         # Training loop
         model.train()
-        for epoch in range(num_epochs):
+        global_step = 0
+        best_loss = float('inf')
+        
+        for epoch in range(start_epoch, num_epochs):
             epoch_loss = 0.0
-            for batch in tqdm(train_loader, desc=f"Epoch {epoch+1}/{num_epochs}"):
+            optimizer.zero_grad()
+            
+            for step, batch in enumerate(tqdm(train_loader, desc=f"Epoch {epoch+1}/{num_epochs}")):
                 batch = {k: v.to(device) for k, v in batch.items()}
-                outputs = model(**batch)
-                loss = outputs.loss
-                optimizer.zero_grad()
-                loss.backward()
-                optimizer.step()
-                epoch_loss += loss.item()
-                wandb.log({"train/loss": loss.item(), "epoch": epoch+1})
+                
+                # Forward pass with mixed precision
+                with torch.cuda.amp.autocast(enabled=self.training_params.get("fp16", False)):
+                    outputs = model(**batch)
+                    # Handle DataParallel output
+                    if isinstance(outputs, tuple):
+                        loss = outputs[0]  # First element is the loss
+                    else:
+                        loss = outputs.loss
+                    
+                    # Scale loss for gradient accumulation
+                    loss = loss / gradient_accumulation_steps
+                
+                # Backward pass with gradient scaling
+                scaler.scale(loss).backward()
+                
+                # Get the scalar loss value for logging
+                loss_value = loss.item() * gradient_accumulation_steps
+                epoch_loss += loss_value
+                
+                # Log loss
+                if global_step % self.training_params.get("logging_steps", 10) == 0:
+                    wandb.log({
+                        "train/loss": loss_value,
+                        "train/lr": scheduler.get_last_lr()[0],
+                        "epoch": epoch + (step + 1) / len(train_loader),
+                        "step": global_step
+                    })
+                
+                # Gradient accumulation and optimizer step
+                if (step + 1) % gradient_accumulation_steps == 0 or (step + 1) == len(train_loader):
+                    # Gradient clipping
+                    if max_grad_norm > 0:
+                        scaler.unscale_(optimizer)
+                        torch.nn.utils.clip_grad_norm_(model.parameters(), max_grad_norm)
+                    
+                    # Optimizer step
+                    scaler.step(optimizer)
+                    scaler.update()
+                    optimizer.zero_grad()
+                    scheduler.step()
+                    global_step += 1
+            
+            # Calculate average epoch loss
             avg_epoch_loss = epoch_loss / len(train_loader)
             self.logger.info(f"Epoch {epoch+1} loss: {avg_epoch_loss:.4f}")
             wandb.log({"train/epoch_loss": avg_epoch_loss, "epoch": epoch+1})
+            
+            # Save checkpoint
+            if avg_epoch_loss < best_loss:
+                best_loss = avg_epoch_loss
+                model_to_save = model.module if hasattr(model, 'module') else model
+                model_to_save.save_pretrained(self.model_dir)
+                tokenizer.save_pretrained(self.model_dir)
+                self.logger.info(f"New best model saved with loss: {best_loss:.4f}")
+            
+            # Save training state
+            if self.checkpoint_dir:
+                checkpoint_path = os.path.join(self.checkpoint_dir, "checkpoint.pt")
+                torch.save({
+                    'epoch': epoch + 1,
+                    'model_state_dict': model.state_dict(),
+                    'optimizer_state_dict': optimizer.state_dict(),
+                    'scheduler_state_dict': scheduler.state_dict(),
+                    'scaler_state_dict': scaler.state_dict(),
+                    'loss': avg_epoch_loss,
+                }, checkpoint_path)
 
         # Evaluation loop
         model.eval()
@@ -136,7 +243,17 @@ class RobertaTrainer:
             for batch in tqdm(test_loader, desc="Evaluating"):
                 batch = {k: v.to(device) for k, v in batch.items()}
                 outputs = model(**batch)
-                loss = outputs.loss
+                
+                # Handle DataParallel output consistently with training
+                if isinstance(outputs, tuple):
+                    loss = outputs[0]  # First element is the loss
+                else:
+                    loss = outputs.loss
+                
+                # Ensure loss is a scalar
+                if hasattr(loss, 'mean'):
+                    loss = loss.mean()
+                    
                 total_loss += loss.item()
         avg_loss = total_loss / len(test_loader)
         metrics = {"test_loss": avg_loss}
