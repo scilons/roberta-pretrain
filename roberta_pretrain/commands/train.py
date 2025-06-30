@@ -7,7 +7,7 @@ from dataclasses import asdict, dataclass
 from logging import Logger
 from typing import Any, cast
 
-from roberta_pretrain.train import Phi3Trainer, RobertaTrainer
+from roberta_pretrain.trainer import Phi3Trainer, RobertaTrainer
 from roberta_pretrain.utils import get_logger
 
 
