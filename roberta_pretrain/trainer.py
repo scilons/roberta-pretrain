@@ -19,8 +19,6 @@ from transformers import (
     set_seed, TrainingArguments, Trainer,
 )
 
-import wandb
-
 from roberta_pretrain.custom_data_collator import (
     TokenLimitedDataCollatorForLanguageModeling,
 )
@@ -46,12 +44,14 @@ class RobertaTrainer:
 
     def run(self) -> None:
         set_seed(self.seed)
-        wandb.init(
-            project=self.training_params.get("wandb_project", "roberta-pretrain"),
-            config={**self.model_params, **self.training_params},
-            name=self.training_params.get("wandb_run_name", None),
-            dir=self.training_params.get("wandb_dir", None),
-        )
+        if "WANDB_API_KEY" in os.environ:
+            import wandb
+            wandb.init(
+                project=self.training_params.get("wandb_project", "roberta-pretrain"),
+                config={**self.model_params, **self.training_params},
+                name=self.training_params.get("wandb_run_name", None),
+                dir=self.training_params.get("wandb_dir", None),
+            )
 
         datasets = [load_from_disk(_dir) for _dir in self.dataset_dirs]
         train_dataset = concatenate_datasets([d[SplitKey.train] for d in datasets])
@@ -193,12 +193,14 @@ class RobertaTrainer:
                 
                 # Log loss
                 if global_step % self.training_params.get("logging_steps", 10) == 0:
-                    wandb.log({
-                        "train/loss": loss_value,
-                        "train/lr": scheduler.get_last_lr()[0],
-                        "epoch": epoch + (step + 1) / len(train_loader),
-                        "step": global_step
-                    })
+                    if "WANDB_API_KEY" in os.environ:
+                        import wandb
+                        wandb.log({
+                            "train/loss": loss_value,
+                            "train/lr": scheduler.get_last_lr()[0],
+                            "epoch": epoch + (step + 1) / len(train_loader),
+                            "step": global_step
+                        })
                 
                 # Gradient accumulation and optimizer step
                 if (step + 1) % gradient_accumulation_steps == 0 or (step + 1) == len(train_loader):
@@ -217,7 +219,9 @@ class RobertaTrainer:
             # Calculate average epoch loss
             avg_epoch_loss = epoch_loss / len(train_loader)
             self.logger.info(f"Epoch {epoch+1} loss: {avg_epoch_loss:.4f}")
-            wandb.log({"train/epoch_loss": avg_epoch_loss, "epoch": epoch+1})
+            if "WANDB_API_KEY" in os.environ:
+                import wandb
+                wandb.log({"train/epoch_loss": avg_epoch_loss, "epoch": epoch+1})
             
             # Save checkpoint
             if avg_epoch_loss < best_loss:
@@ -261,8 +265,10 @@ class RobertaTrainer:
                 total_loss += loss.item()
         avg_loss = total_loss / len(test_loader)
         metrics = {"test_loss": avg_loss}
-        wandb.log({"test/loss": avg_loss})
-        wandb.finish()
+        if "WANDB_API_KEY" in os.environ:
+            import wandb
+            wandb.log({"test/loss": avg_loss})
+            wandb.finish()
 
         with open(self.metrics_file, "w") as f:
             json.dump(metrics, f, indent=2)
