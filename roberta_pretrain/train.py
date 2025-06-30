@@ -1,4 +1,6 @@
 import json
+import os
+
 import torch
 from collections.abc import Mapping
 from dataclasses import dataclass
@@ -86,8 +88,9 @@ class RobertaTrainer:
         train_loader = DataLoader(
             HFDataset(train_dataset),
             batch_size=self.training_params.get("per_device_train_batch_size", 8),
-            shuffle=True,
+            # shuffle=True,
             collate_fn=data_collator,
+            sampler=torch.utils.data.RandomSampler(train_dataset, num_samples=1000),
         )
         # eval_loader = DataLoader(
         #     HFDataset(eval_dataset),
@@ -98,12 +101,14 @@ class RobertaTrainer:
         test_loader = DataLoader(
             HFDataset(test_dataset),
             batch_size=self.training_params.get("per_device_eval_batch_size", 8),
-            shuffle=False,
+            # shuffle=False,
             collate_fn=data_collator,
+            sampler=torch.utils.data.RandomSampler(test_dataset, num_samples=1000),
         )
 
         # Setup device and model
         device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+        # device = torch.device("mps" if torch.backends.mps.is_available() else "cpu")
         if torch.cuda.device_count() > 1:
             model = torch.nn.DataParallel(model)
         model.to(device)
@@ -172,18 +177,16 @@ class RobertaTrainer:
                 # Forward pass with mixed precision
                 with torch.cuda.amp.autocast(enabled=self.training_params.get("fp16", False)):
                     outputs = model(**batch)
-                    # Handle DataParallel output
-                    if isinstance(outputs, tuple):
-                        loss = outputs[0]  # First element is the loss
-                    else:
-                        loss = outputs.loss
+
+                    loss = outputs.loss
+                    if loss.dim() > 0:
+                        loss = loss.mean()
                     
                     # Scale loss for gradient accumulation
                     loss = loss / gradient_accumulation_steps
-                
-                # Backward pass with gradient scaling
+
                 scaler.scale(loss).backward()
-                
+
                 # Get the scalar loss value for logging
                 loss_value = loss.item() * gradient_accumulation_steps
                 epoch_loss += loss_value
@@ -226,6 +229,7 @@ class RobertaTrainer:
             
             # Save training state
             if self.checkpoint_dir:
+                os.makedirs(self.checkpoint_dir, exist_ok=True)
                 checkpoint_path = os.path.join(self.checkpoint_dir, "checkpoint.pt")
                 torch.save({
                     'epoch': epoch + 1,
