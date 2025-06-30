@@ -88,9 +88,9 @@ class RobertaTrainer:
         train_loader = DataLoader(
             HFDataset(train_dataset),
             batch_size=self.training_params.get("per_device_train_batch_size", 8),
-            # shuffle=True,
+            shuffle=True,
             collate_fn=data_collator,
-            sampler=torch.utils.data.RandomSampler(train_dataset, num_samples=1000),
+            # sampler=torch.utils.data.RandomSampler(train_dataset, num_samples=1000),
         )
         # eval_loader = DataLoader(
         #     HFDataset(eval_dataset),
@@ -101,9 +101,9 @@ class RobertaTrainer:
         test_loader = DataLoader(
             HFDataset(test_dataset),
             batch_size=self.training_params.get("per_device_eval_batch_size", 8),
-            # shuffle=False,
+            shuffle=False,
             collate_fn=data_collator,
-            sampler=torch.utils.data.RandomSampler(test_dataset, num_samples=1000),
+            # sampler=torch.utils.data.RandomSampler(test_dataset, num_samples=1000),
         )
 
         # Setup device and model
