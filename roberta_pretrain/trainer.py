@@ -20,9 +20,10 @@ from transformers import (
 )
 
 from roberta_pretrain.custom_data_collator import (
-    TokenLimitedDataCollatorForLanguageModeling,
+    TokenLimitedDataCollatorForLanguageModeling, PyTorchMLMCollator,
 )
 from roberta_pretrain.dataset import SplitKey
+from roberta_pretrain.utils import print_training_params
 
 if TYPE_CHECKING:
     from transformers import PreTrainedTokenizerFast
@@ -67,11 +68,12 @@ class RobertaTrainer:
         )
         model = RobertaForMaskedLM(model_config)
 
-        data_collator = TokenLimitedDataCollatorForLanguageModeling(
+        print_training_params(self.training_params, self.model.config.to_dict() if hasattr(self, 'model') else None)
+
+        data_collator = PyTorchMLMCollator(
             tokenizer=tokenizer,
-            mlm=True,
             mlm_probability=self.masking_prob,
-            max_length=512,
+            max_length=512
         )
 
         # Convert HuggingFace datasets to PyTorch datasets
@@ -124,14 +126,18 @@ class RobertaTrainer:
         
         # Optimizer
         no_decay = ["bias", "LayerNorm.weight"]
+        # Split the model parameters into two groups, one with weight decay and one without.
+        # The parameters with weight decay are the ones that are not bias or layernorm weights.
+        # The parameters without weight decay are the bias and layernorm weights.
+        # This is a common practice in many transformer models.
         optimizer_grouped_parameters = [
             {
-                "params": [p for n, p in model.named_parameters() 
+                "params": [p for n, p in model.named_parameters()
                           if not any(nd in n for nd in no_decay)],
-                "weight_decay": self.training_params.get("weight_decay", 0.0),
+                "weight_decay": self.training_params.get("weight_decay", 0.1),
             },
             {
-                "params": [p for n, p in model.named_parameters() 
+                "params": [p for n, p in model.named_parameters()
                           if any(nd in n for nd in no_decay)],
                 "weight_decay": 0.0,
             },
@@ -142,13 +148,29 @@ class RobertaTrainer:
             lr=learning_rate,
             eps=self.training_params.get("adam_epsilon", 1e-8),
         )
-        
+
         # Learning rate scheduler
         num_training_steps = (len(train_loader) // gradient_accumulation_steps) * num_epochs
-        scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(
-            optimizer, 
-            T_max=num_training_steps,
+
+        warmup_scheduler = torch.optim.lr_scheduler.LinearLR(
+            optimizer,
+            start_factor=0.1,
+            end_factor=1.0,
+            total_iters=int(0.1 * num_training_steps)
+        )
+
+        # Then create the cosine annealing scheduler
+        cosine_scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(
+            optimizer,
+            T_max=num_training_steps - int(0.1 * num_training_steps),
             eta_min=self.training_params.get("min_lr", 0.0)
+        )
+
+        # Combine them using SequentialLR (PyTorch 1.10+)
+        scheduler = torch.optim.lr_scheduler.SequentialLR(
+            optimizer,
+            schedulers=[warmup_scheduler, cosine_scheduler],
+            milestones=[int(0.1 * num_training_steps)]
         )
         
         # Load checkpoint if resuming
