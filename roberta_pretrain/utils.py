@@ -17,41 +17,33 @@ def get_logger(name: str = "roberta-pretrain") -> Logger:
 
 
 def print_training_params(training_params, model_config=None):
-    """
-    Print all training parameters in a formatted way.
+    """Print training parameters with clear indication of which values are being used."""
+    print("\n=== Training Configuration ===")
 
-    Args:
-        training_params: Dictionary containing training parameters
-        model_config: Optional model configuration
-    """
-    print("\n" + "=" * 50)
-    print(" " * 15 + "TRAINING PARAMETERS")
-    print("=" * 50)
-
-    # Optimizer params
-    print("\nOptimizer Parameters:")
-    print(f"  Learning Rate: {training_params.get('learning_rate', 'Not set')} (Recommended: 6e-4 for pre-training)")
-    print(f"  Weight Decay: {training_params.get('weight_decay', 'Not set')} (Recommended: 0.01)")
-    print(f"  Adam Epsilon: {training_params.get('adam_epsilon', 'Not set')} (Recommended: 1e-6)")
-    print(f"  Adam Betas: {training_params.get('adam_betas', 'Not set')} (Recommended: [0.9, 0.98])")
-
-    # Scheduler params
-    print("\nScheduler Parameters:")
-    print(f"  Warmup Ratio: {training_params.get('warmup_ratio', 'Not set')} (Recommended: 0.06)")
-    print(f"  Scheduler Type: {training_params.get('scheduler_type', 'Not set')}")
-
-    # Training setup
-    print("\nTraining Setup:")
-    print(f"  Batch Size: {training_params.get('batch_size', 'Not set')}")
-    print(f"  Max Length: {training_params.get('max_length', 'Not set')}")
-    print(f"  MLM Probability: {training_params.get('mlm_probability', 'Not set')}")
-    print(f"  Epochs: {training_params.get('epochs', 'Not set')}")
-    print(f"  Gradient Accumulation Steps: {training_params.get('gradient_accumulation_steps', 'Not set')}")
-
-    # Model config if provided
+    # Print model configuration if available
     if model_config:
         print("\nModel Configuration:")
         for key, value in model_config.items():
             print(f"  {key}: {value}")
 
-    print("=" * 50 + "\n")
+    print("\nTraining Parameters:")
+    for key, value in training_params.items():
+        print(f"  {key}: {value}")
+
+    # Highlight optimizer settings that are actually used
+    print("\nOptimizer Settings (values actually used):")
+    print(f"  Learning rate: {training_params.get('learning_rate', 5e-5)}")
+    print(f"  Weight decay: {training_params.get('weight_decay', 0.1)}")
+
+    # Explicitly show which beta parameters are used
+    adam_betas = training_params.get("adam_betas", (0.9, 0.98))
+    print(f"  Adam betas: {adam_betas} ← This tuple is used by optimizer")
+
+    # Highlight potential conflicts
+    if "adam_beta1" in training_params or "adam_beta2" in training_params:
+        print("  Note: Individual adam_beta1/adam_beta2 values are NOT used by the optimizer")
+        print(f"    adam_beta1 = {training_params.get('adam_beta1', 'not set')} (unused)")
+        print(f"    adam_beta2 = {training_params.get('adam_beta2', 'not set')} (unused)")
+
+    print(f"  Adam epsilon: {training_params.get('adam_epsilon', 1e-8)}")
+    print("\n===============================\n")

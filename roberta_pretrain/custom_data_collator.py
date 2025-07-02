@@ -124,13 +124,24 @@ class PyTorchMLMCollator:
         # Create masking probability matrix
         probability_matrix = torch.full(batch_input_ids.shape, self.mlm_probability)
 
-        # Don't mask special tokens
-        special_tokens = torch.tensor([
-            self.tokenizer.cls_token_id,
-            self.tokenizer.sep_token_id,
-            self.tokenizer.pad_token_id
-        ])
-        special_tokens_mask = torch.isin(batch_input_ids, special_tokens)
+        # Don't mask special tokens - more elegant approach
+        special_tokens_mask = torch.zeros_like(batch_input_ids, dtype=torch.bool)
+
+        # Gather all valid special tokens
+        token_ids = {
+            'cls': self.tokenizer.cls_token_id,
+            'sep': self.tokenizer.sep_token_id,
+            'pad': self.tokenizer.pad_token_id,
+            'bos': getattr(self.tokenizer, 'bos_token_id', None),
+            'eos': getattr(self.tokenizer, 'eos_token_id', None),
+            'mask': self.tokenizer.mask_token_id
+        }
+
+        # Create mask for all valid special tokens in one efficient operation
+        for token_id in [t for t in token_ids.values() if t is not None]:
+            special_tokens_mask |= (batch_input_ids == token_id)
+
+        # Apply mask to probability matrix
         probability_matrix.masked_fill_(special_tokens_mask, value=0.0)
 
         # Apply random masking

@@ -14,6 +14,7 @@ learning_rate = 6e-4
 weight_decay = 0.01
 adam_beta1 = 0.9
 adam_beta2 = 0.999
+adam_betas = [0.9, 0.98]
 adam_epsilon = 1e-6
 fp16 = true
 gradient_accumulation_steps = 2

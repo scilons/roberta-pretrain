@@ -68,7 +68,10 @@ class RobertaTrainer:
         )
         model = RobertaForMaskedLM(model_config)
 
-        print_training_params(self.training_params, self.model.config.to_dict() if hasattr(self, 'model') else None)
+        print_training_params(
+            self.training_params,
+            self.model.config.to_dict() if hasattr(self, 'model') else None
+        )
 
         data_collator = PyTorchMLMCollator(
             tokenizer=tokenizer,
@@ -147,6 +150,7 @@ class RobertaTrainer:
             optimizer_grouped_parameters, 
             lr=learning_rate,
             eps=self.training_params.get("adam_epsilon", 1e-8),
+            betas=self.training_params.get("adam_betas", (0.9, 0.98))
         )
 
         # Learning rate scheduler
