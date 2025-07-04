@@ -260,7 +260,7 @@ class RobertaTrainer:
             # Save training state
             if self.checkpoint_dir:
                 os.makedirs(self.checkpoint_dir, exist_ok=True)
-                checkpoint_path = os.path.join(self.checkpoint_dir, "checkpoint.pt")
+                checkpoint_path = os.path.join(self.checkpoint_dir, f"checkpoint_{epoch}_{step}.pt")
                 torch.save({
                     'epoch': epoch + 1,
                     'model_state_dict': model.state_dict(),
