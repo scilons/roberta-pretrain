@@ -35,6 +35,8 @@ srun -K \
     --mem=100G \
     -p batch,V100-16GB \
     --nodes=1 \
+    --ntasks=1 \
+    --cpus-per-task=32 \
     --time=3-00:00 \
     ./.venv/bin/python \
     -m roberta_pretrain.tokenizer.train_tokenizer \
