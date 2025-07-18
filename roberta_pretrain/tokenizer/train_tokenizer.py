@@ -44,7 +44,7 @@ def train(data_dir: Path, output_dir: Path, vocab_size: int, parquet_column: str
         show_progress=True
     )
     logging.info("🔁 Training tokenizer from iterator...")
-    tokenizer.train_from_iterator(text_iterator(max_examples=args.max_examples), trainer=trainer)
+    tokenizer.train_from_iterator(text_iterator(), trainer=trainer)
     # Save JSON tokenizer
     tokenizer.save(str(output_dir / "vocab.json"))
     # Wrap for Transformers
