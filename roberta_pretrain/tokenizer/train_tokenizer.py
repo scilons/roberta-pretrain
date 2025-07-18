@@ -1,6 +1,8 @@
 import glob
 import logging
 import os
+from pathlib import Path
+
 from datasets import load_dataset, tqdm
 from tokenizers import Tokenizer
 from tokenizers.models import BPE
@@ -13,7 +15,7 @@ logger = logging.getLogger(__name__)
 SPECIAL_TOKENS = ["<s>", "<pad>", "</s>", "<unk>", "<mask>"]
 # ------------------------
 
-def train(data_dir, output_dir, vocab_size, parquet_column):
+def train(data_dir: Path, output_dir: Path, vocab_size: int, parquet_column: str) -> Tokenizer:
     logging.info("🔍 Loading dataset from Parquet files...")
     parquet_files = sorted(glob.glob(os.path.join(data_dir, "*.parquet")))
     assert parquet_files, "No .parquet files found in data/"
@@ -76,7 +78,7 @@ if __name__ == "__main__":
     parser.add_argument("--output-dir", type=str, default="sciroberta-tokenizer", help="Directory to save the tokenizer.")
     args = parser.parse_args()
 
-    hf_tokenizer = train(args.data_dir, args.output_dir, args.vocab_size, args.text_column)
+    hf_tokenizer = train(Path(args.data_dir), Path(args.output_dir), args.vocab_size, args.text_column)
 
     logging.info("Training complete! Tokenizer is ready for use.")
     logging.info(f"Tokenizer files saved in: {args.output_dir}")
