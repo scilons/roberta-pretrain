@@ -14,9 +14,9 @@ mkdir -p ./.cache/huggingface
 cp $HOME/.cache/huggingface/token ./.cache/huggingface
 export HF_HOME="./.cache/huggingface/"
 
-srun --container-image=/netscratch/$USER/enroot/nvcr.io_nvidia_pytorch_24.06-py3-pretrain.sqsh \
+srun --container-image=/netscratch/$USER/enroot/nvcr.io_nvidia_pytorch_24.06-py3-pretrain_with_sotaro.sqsh \
     --container-mounts=/netscratch:/netscratch,$HOME:$HOME \
-    --container-workdir=/netscratch/lfoppiano/scilons/roberta-pretrain \
+    --container-workdir=/netscratch/$USER/scilons/roberta-pretrain \
     --export=ALL \
     ./.venv/bin/python -m roberta_pretrain.commands.dataset \
     --dataset "scilons/texts_pq_4-deduped-Eng_Latn:0-20" \
