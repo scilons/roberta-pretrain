@@ -21,6 +21,31 @@ source .venv/bin/activate
 uv sync
 ```
 
+## Pegasus images / commands
+
+Before running this job, you need to spin the container and create the virtualenv, 
+which should point to the right python commands. 
+
+The container image is the following: 
+```
+/netscratch/lfoppiano/enroot/nvcr.io_nvidia_pytorch_24.06-py3-pretrain_with_sotaro.sqsh
+``` 
+
+
+The command to run the container is: 
+```
+srun     
+    --container-mounts=/netscratch:/netscratch,$HOME:$HOME     
+    --container-workdir=/netscratch/lfoppiano/scilons/roberta-pretrain     
+    --container-image=/netscratch/lfoppiano/enroot/nvcr.io_nvidia_pytorch_24.06-py3-pretrain_with_sotaro.sqsh     
+    --mem=100G     
+    --time 04:00:00     
+    --immediate=3600     
+    --pty /bin/bash
+```
+
+Once the container is running you can create the enviromnet and run `uv sync`, as explained just above. 
+
 ## Usage
 
 ### [WIP] Data preprocessing

@@ -10,9 +10,9 @@
 
 export PYTHONPATH="."
 export CUBLAS_WORKSPACE_CONFIG=:4096:8
-mkdir -p ./.cache/huggingface
-cp $HOME/.cache/huggingface/token ./.cache/huggingface
-export HF_HOME="./.cache/huggingface/"
+mkdir -p /netscratch/$USER/.cache/huggingface
+cp $HOME/.cache/huggingface/token /netscratch/$USER/.cache/huggingface
+export HF_HOME="/netscratch/$USER/.cache/huggingface"
 
 srun --container-image=/netscratch/$USER/enroot/nvcr.io_nvidia_pytorch_24.06-py3-pretrain_with_sotaro.sqsh \
     --container-mounts=/netscratch:/netscratch,$HOME:$HOME \

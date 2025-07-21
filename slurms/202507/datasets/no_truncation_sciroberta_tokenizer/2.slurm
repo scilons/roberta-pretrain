@@ -5,14 +5,15 @@
 #SBATCH --time=3-00:00:00
 #SBATCH --partition=batch,V100-16GB,V100-32GB
 #SBATCH --mem=100gb
+#SBATCH --cpus-per-task=32
 #SBATCH --output=logs/slurm2.out
 #SBATCH --error=logs/slurm2.err
 
 export PYTHONPATH="."
 export CUBLAS_WORKSPACE_CONFIG=:4096:8
-mkdir -p ./.cache/huggingface
-cp $HOME/.cache/huggingface/token ./.cache/huggingface
-export HF_HOME="./.cache/huggingface/"
+mkdir -p /netscratch/$USER/.cache/huggingface
+cp $HOME/.cache/huggingface/token /netscratch/$USER/.cache/huggingface
+export HF_HOME="/netscratch/$USER/.cache/huggingface"
 #export HUGGINGFACE_HUB_TOKEN=$(cat ~/.cache/huggingface/token)
 #$read -r HF_TOKEN < ~/.cache/huggingface/token
 
