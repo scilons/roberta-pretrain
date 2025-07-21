@@ -2,11 +2,11 @@
 #SBATCH --mail-user=lufo02@dfki.de
 #SBATCH --mail-type=ALL
 #SBATCH --ntasks=1
-#SBATCH --time=1-00:00:00
-#SBATCH --partition=batch
+#SBATCH --time=3-00:00:00
+#SBATCH --partition=batch,V100-16GB,V100-32GB
 #SBATCH --mem=100gb
-#SBATCH --output=logs/slurm3.out
-#SBATCH --error=logs/slurm3.err
+#SBATCH --output=logs/slurm4.out
+#SBATCH --error=logs/slurm4.err
 
 export PYTHONPATH="."
 export CUBLAS_WORKSPACE_CONFIG=:4096:8
@@ -21,6 +21,6 @@ srun --container-image=/netscratch/$USER/enroot/nvcr.io_nvidia_pytorch_24.06-py3
     --container-workdir=/netscratch/lfoppiano/scilons/roberta-pretrain \
     --export=ALL \
     ./.venv/bin/python -m roberta_pretrain.commands.dataset \
-    --dataset "scilons/texts_pq_3-deduped-Eng_Latn:40-60" \
-    --tokenizer "scilons/sciroberta" \
-    --output-dir ./datasets/202506/no_truncation_sciroberta_tokenizer/3/
+    --dataset "scilons/texts_pq_4-deduped-Eng_Latn:60-80" \
+    --tokenizer "scilons/sciroberta-tokenizer-v2" \
+    --output-dir ./datasets/202507/no_truncation_sciroberta_tokenizer/4/

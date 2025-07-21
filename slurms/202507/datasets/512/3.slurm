@@ -5,22 +5,21 @@
 #SBATCH --time=3-00:00:00
 #SBATCH --partition=batch,V100-16GB,V100-32GB
 #SBATCH --mem=100gb
-#SBATCH --output=logs/slurm2.out
-#SBATCH --error=logs/slurm2.err
+#SBATCH --output=logs/slurm3_512.out
+#SBATCH --error=logs/slurm3_512.err
 
 export PYTHONPATH="."
 export CUBLAS_WORKSPACE_CONFIG=:4096:8
 mkdir -p ./.cache/huggingface
 cp $HOME/.cache/huggingface/token ./.cache/huggingface
 export HF_HOME="./.cache/huggingface/"
-#export HUGGINGFACE_HUB_TOKEN=$(cat ~/.cache/huggingface/token)
-#$read -r HF_TOKEN < ~/.cache/huggingface/token
 
 srun --container-image=/netscratch/$USER/enroot/nvcr.io_nvidia_pytorch_24.06-py3-pretrain.sqsh \
     --container-mounts=/netscratch:/netscratch,$HOME:$HOME \
     --container-workdir=/netscratch/lfoppiano/scilons/roberta-pretrain \
     --export=ALL \
     ./.venv/bin/python -m roberta_pretrain.commands.dataset \
-    --dataset "scilons/texts_pq_3-deduped-Eng_Latn:20-40" \
-    --tokenizer "scilons/sciroberta" \
-    --output-dir ./datasets/202506/no_truncation_sciroberta_tokenizer/2/
+    --dataset "scilons/texts_pq_4-deduped-Eng_Latn:40-60" \
+    --tokenizer "scilons/sciroberta-tokenizer-v2" \
+    --output-dir ./datasets/202507/512_sciroberta_tokenizer/3/ \
+    --max-length 512
