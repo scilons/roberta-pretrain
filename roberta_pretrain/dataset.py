@@ -78,13 +78,15 @@ class DatasetBuilder:
                     return_overflowing_tokens=True,
                     return_attention_mask=True,
                     padding="max_length",
-                )
+                ),
+                batched=True,
+                remove_columns=["text"],
             )
         else:
             # `max_length` is currently required, so this block should be not reached.
             dataset = dataset.map(lambda x: tokenizer(x["text"]), batched=True)
 
-        dataset = dataset.remove_columns("text")
+        # dataset = dataset.remove_columns("text")
 
         train_testvalid = dataset.train_test_split(test_size=0.2)
         test_valid = train_testvalid["test"].train_test_split(test_size=0.5)
