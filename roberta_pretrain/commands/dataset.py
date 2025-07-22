@@ -9,7 +9,8 @@ class Config:
     dataset_with_range: DatasetWithRange
     tokenizer_name: str
     dataset_dir: str
-    max_length: int | None
+    max_length: int
+    stride: int
 
 
 def parse_args() -> Config:
@@ -36,9 +37,16 @@ def parse_args() -> Config:
     parser.add_argument(
         "--max-length",
         type=int,
-        default=None,
-        required=False,
+        required=True,
         help="number of max length.",
+    )
+    parser.add_argument(
+        "--stride",
+        type=int,
+        default=0,
+        required=False,
+        help="Stride size for sliding window tokenizer. "
+        " Set zero or keep it unspecified not to do sliding window.",
     )
     args = parser.parse_args()
 
@@ -47,6 +55,7 @@ def parse_args() -> Config:
         tokenizer_name=args.tokenizer,
         dataset_dir=args.output_dir,
         max_length=args.max_length,
+        stride=args.stride,
     )
 
 
@@ -56,6 +65,7 @@ def run(config: Config) -> None:
         tokenizer_name=config.tokenizer_name,
         dataset_dir=config.dataset_dir,
         max_length=config.max_length,
+        stride=config.stride,
     )
     builder.run()
 
