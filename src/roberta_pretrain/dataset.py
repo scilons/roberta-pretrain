@@ -58,7 +58,8 @@ class DatasetBuilder:
     dataset_with_range: DatasetWithRange
     tokenizer_name: str
     dataset_dir: str
-    max_length: int | None
+    max_length: int
+    stride: int
 
     def run(self) -> None:
         dataset = load_dataset(self.dataset_with_range)
@@ -67,14 +68,38 @@ class DatasetBuilder:
 
         tokenizer = AutoTokenizer.from_pretrained(self.tokenizer_name)
 
+        # def tokenize_function(examples):
+        #     return tokenizer(
+        #         examples["text"],
+        #         max_length=512,
+        #         truncation=True,
+        #         stride=128,
+        #         return_overflowing_tokens=True,
+        #         return_attention_mask=True,
+        #         padding="max_length",
+        #     )
+        #
+        # tokenized_dataset = dataset.map(
+        #     tokenize_function,
+        #     batched=True,
+        #     remove_columns=["text"],
+        # )
+
         if self.max_length:
             dataset = dataset.map(
                 lambda x: tokenizer(
-                    x["text"], max_length=self.max_length, truncation=True
+                    x["text"],
+                    max_length=self.max_length,
+                    truncation=True,
+                    stride=self.stride,
+                    return_overflowing_tokens=True,
+                    return_attention_mask=True,
+                    padding="max_length",
                 )
             )
         else:
-            dataset = dataset.map(lambda x: tokenizer(x["text"]))
+            # `max_length` is currently required, so this block should be not reached.
+            dataset = dataset.map(lambda x: tokenizer(x["text"]), batched=True)
 
         dataset = dataset.remove_columns("text")
 
