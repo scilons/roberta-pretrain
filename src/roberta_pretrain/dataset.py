@@ -68,23 +68,6 @@ class DatasetBuilder:
 
         tokenizer = AutoTokenizer.from_pretrained(self.tokenizer_name)
 
-        # def tokenize_function(examples):
-        #     return tokenizer(
-        #         examples["text"],
-        #         max_length=512,
-        #         truncation=True,
-        #         stride=128,
-        #         return_overflowing_tokens=True,
-        #         return_attention_mask=True,
-        #         padding="max_length",
-        #     )
-        #
-        # tokenized_dataset = dataset.map(
-        #     tokenize_function,
-        #     batched=True,
-        #     remove_columns=["text"],
-        # )
-
         if self.max_length:
             dataset = dataset.map(
                 lambda x: tokenizer(
