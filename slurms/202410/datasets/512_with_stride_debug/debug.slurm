@@ -12,7 +12,7 @@ export HF_HOME="./.cache/huggingface/"
 
 srun ./env/bin/python -m roberta_pretrain.commands.dataset \
   --dataset "scilons/texts_pq_3-deduped-Eng_Latn:0-1" \
-  --tokenizer "FacebookAI/roberta-base" \
+  --tokenizer "scilons/sciroberta-tokenizer-v2" \
   --output-dir ./datasets/512_with_stride_debug/ \
   --max-length 512 \
   --stride 128
