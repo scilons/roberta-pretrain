@@ -1,7 +1,7 @@
 from argparse import ArgumentParser
 from dataclasses import dataclass
 
-from roberta_pretrain.dataset import DatasetBuilder, DatasetWithRange
+from roberta_pretrain.dataset import DatasetBuilder, DatasetWithRange, SplitKey
 
 
 @dataclass(frozen=True)
@@ -11,6 +11,7 @@ class Config:
     dataset_dir: str
     max_length: int
     stride: int
+    split: SplitKey = None
 
 
 def parse_args() -> Config:
@@ -41,6 +42,13 @@ def parse_args() -> Config:
         help="number of max length.",
     )
     parser.add_argument(
+        "--split",
+        type=str,
+        required=False,
+        default=None,
+        help="Split of the dataset to process.",
+    )
+    parser.add_argument(
         "--stride",
         type=int,
         default=0,
@@ -56,6 +64,7 @@ def parse_args() -> Config:
         dataset_dir=args.output_dir,
         max_length=args.max_length,
         stride=args.stride,
+        split=args.split,
     )
 
 
@@ -66,6 +75,7 @@ def run(config: Config) -> None:
         dataset_dir=config.dataset_dir,
         max_length=config.max_length,
         stride=config.stride,
+        split=config.split,
     )
     builder.run()
 

@@ -45,10 +45,10 @@ class DatasetWithRange:
         return cls(dataset=dataset_name, _start=_start, _end=_end)
 
 
-def load_dataset(dataset_with_range: DatasetWithRange) -> Dataset:
+def load_dataset(dataset_with_range: DatasetWithRange, split=None) -> Dataset:
     return hf_load_dataset(
         dataset_with_range.dataset,
-        split=dataset_with_range.to_hf_string(SplitKey.train),
+        split=split,
         columns=["text"],
     )
 
@@ -60,9 +60,10 @@ class DatasetBuilder:
     dataset_dir: str
     max_length: int
     stride: int
+    split: SplitKey = None
 
     def run(self) -> None:
-        dataset = load_dataset(self.dataset_with_range)
+        dataset = load_dataset(self.dataset_with_range, split=self.split)
         dataset = dataset.select_columns(["text"])
         dataset = dataset.shuffle(seed=1122)
 

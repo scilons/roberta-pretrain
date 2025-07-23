@@ -4,7 +4,7 @@
 max_position_embeddings = 514
 
 [training]
-# 2 GPUs * 128 * 2 grad accumulation = 512
+# 128 * 2 grad accumulation = 256 global batch size which is allocated by the wrapper around the model
 per_device_train_batch_size = 128
 per_device_eval_batch_size = 128
 max_steps = 1_000_000
