@@ -20,7 +20,7 @@ srun --container-image=/netscratch/$USER/enroot/nvcr.io_nvidia_pytorch_24.06-py3
     --container-workdir=/netscratch/$USER/scilons/roberta-pretrain \
     --export=ALL \
     ./.venv/bin/python -m roberta_pretrain.commands.dataset \
-    --dataset "scilons/texts_pq_4-deduped-Eng_Latn" \
+    --dataset-with-range "scilons/texts_pq_4-deduped-Eng_Latn" \
     --tokenizer "FacebookAI/roberta-base" \
     --output-dir ./datasets/202507/512_roberta_base/1/ \
     --max-length 512
