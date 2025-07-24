@@ -4,7 +4,8 @@
 #SBATCH --ntasks=1
 #SBATCH --time=3-00:00:00
 #SBATCH --partition=batch,V100-16GB,V100-32GB
-#SBATCH --mem=100gb
+#SBATCH --mem=300gb
+#SBATCH --cpus-per-task=32
 #SBATCH --output=logs/slurm1.out
 #SBATCH --error=logs/slurm1.err
 
@@ -13,8 +14,6 @@ export CUBLAS_WORKSPACE_CONFIG=:4096:8
 mkdir -p /netscratch/$USER/.cache/huggingface
 cp $HOME/.cache/huggingface/token /netscratch/$USER/.cache/huggingface
 export HF_HOME="/netscratch/$USER/.cache/huggingface"
-#export HUGGINGFACE_HUB_TOKEN=$(cat ~/.cache/huggingface/token)
-#$read -r HF_TOKEN < ~/.cache/huggingface/token
 
 srun --container-image=/netscratch/$USER/enroot/nvcr.io_nvidia_pytorch_24.06-py3-pretrain_with_sotaro.sqsh \
     --container-mounts=/netscratch:/netscratch,$HOME:$HOME \
