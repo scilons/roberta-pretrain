@@ -12,6 +12,7 @@ class Config:
     dataset_dir: str
     max_length: int
     stride: int
+    dataset: str = None  # This will be set to dataset_with_range.dataset if not provided
     split: SplitKey = None
     num_workers: int = cpu_count()
 
@@ -22,9 +23,11 @@ def parse_args() -> Config:
         "--dataset-with-range",
         type=DatasetWithRange.parse_args,
         required=True,
-        help="example: dataset_name:10-20."
+        help="can be both a dataset name or with ranges. "
+             "example: dataset_name:10-20."
         + "This will take from 10% to 20% of the dataset.",
     )
+
     parser.add_argument(
         "--tokenizer",
         type=str,
@@ -70,6 +73,7 @@ def parse_args() -> Config:
 
     return Config(
         dataset_with_range=args.dataset_with_range,
+        dataset=args.dataset,
         tokenizer_name=args.tokenizer,
         dataset_dir=args.output_dir,
         max_length=args.max_length,
@@ -87,7 +91,8 @@ def run(config: Config) -> None:
         max_length=config.max_length,
         stride=config.stride,
         split=config.split,
-        num_workers=config.num_workers
+        num_workers=config.num_workers,
+        dataset_name=config.dataset
     )
     builder.run()
 
