@@ -1,5 +1,6 @@
 from argparse import ArgumentParser
 from dataclasses import dataclass
+from multiprocessing import cpu_count
 
 from roberta_pretrain.dataset import DatasetBuilder, DatasetWithRange, SplitKey
 
@@ -12,6 +13,7 @@ class Config:
     max_length: int
     stride: int
     split: SplitKey = None
+    num_workers: int = cpu_count()
 
 
 def parse_args() -> Config:
@@ -59,7 +61,7 @@ def parse_args() -> Config:
     parser.add_argument(
         "--num-workers",
         type=int,
-        default=4,
+        default=cpu_count(),
         required=False,
         help="Number of workers to use for tokenization.",
     )
