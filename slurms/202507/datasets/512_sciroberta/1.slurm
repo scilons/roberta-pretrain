@@ -4,8 +4,8 @@
 #SBATCH --ntasks=1
 #SBATCH --time=3-00:00:00
 #SBATCH --partition=batch,V100-16GB,V100-32GB
-#SBATCH --mem=100gb
-#$SBATCH --cpus-per-task=32
+#SBATCH --mem=300gb
+#SBATCH --cpus-per-task=32
 #SBATCH --output=logs/slurm1_512.out
 #SBATCH --error=logs/slurm1_512.err
 
