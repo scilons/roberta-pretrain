@@ -5,6 +5,7 @@
 #SBATCH --time=3-00:00:00
 #SBATCH --partition=batch,V100-16GB,V100-32GB
 #SBATCH --mem=100gb
+#$SBATCH --cpus-per-task=32
 #SBATCH --output=logs/slurm1_512.out
 #SBATCH --error=logs/slurm1_512.err
 
@@ -20,6 +21,6 @@ srun --container-image=/netscratch/$USER/enroot/nvcr.io_nvidia_pytorch_24.06-py3
     --export=ALL \
     ./.venv/bin/python -m roberta_pretrain.commands.dataset \
     --dataset "scilons/texts_pq_4-deduped-Eng_Latn:0-20" \
-    --tokenizer "scilons/sciroberta-tokenizer-v2" \
+    --tokenizer "scilons/sciroberta-tokenizer-v3" \
     --output-dir ./datasets/202507/512_sciroberta_tokenizer/1/ \
     --max-length 512
