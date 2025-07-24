@@ -61,6 +61,7 @@ class DatasetBuilder:
     max_length: int
     stride: int
     split: SplitKey = None
+    num_workers: int = 4
 
     def run(self) -> None:
         dataset = load_dataset(self.dataset_with_range, split=self.split)
@@ -82,10 +83,15 @@ class DatasetBuilder:
                 ),
                 batched=True,
                 remove_columns=["text"],
+                num_proc=self.num_workers
             )
         else:
             # `max_length` is currently required, so this block should be not reached.
-            dataset = dataset.map(lambda x: tokenizer(x["text"]), batched=True)
+            dataset = dataset.map(
+                lambda x: tokenizer(x["text"]),
+                batched=True,
+                num_proc=self.num_workers
+            )
 
         # dataset = dataset.remove_columns("text")
 

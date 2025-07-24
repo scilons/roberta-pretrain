@@ -56,6 +56,14 @@ def parse_args() -> Config:
         help="Stride size for sliding window tokenizer. "
         " Set zero or keep it unspecified not to do sliding window.",
     )
+    parser.add_argument(
+        "--num-workers",
+        type=int,
+        default=4,
+        required=False,
+        help="Number of workers to use for tokenization.",
+    )
+
     args = parser.parse_args()
 
     return Config(
@@ -65,6 +73,7 @@ def parse_args() -> Config:
         max_length=args.max_length,
         stride=args.stride,
         split=args.split,
+        num_workers=args.num_workers
     )
 
 
@@ -76,6 +85,7 @@ def run(config: Config) -> None:
         max_length=config.max_length,
         stride=config.stride,
         split=config.split,
+        num_workers=config.num_workers
     )
     builder.run()
 
