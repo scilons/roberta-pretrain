@@ -66,14 +66,12 @@ def load_dataset(dataset: Union[DatasetWithRange, str], split=None) -> Dataset:
         return hf_load_dataset(
             dataset_name,
             split=split,
-            streaming=True,
             columns=["text"],
         )
     else:
         return hf_load_dataset(
             dataset_name,
             split=dataset.to_hf_string(split),
-            streaming=True,
             columns=["text"],
         )
 
