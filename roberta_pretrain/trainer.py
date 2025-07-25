@@ -42,6 +42,7 @@ class RobertaTrainer:
     metrics_file: str
     resume: bool
     logger: Logger
+    sample_size: int | None = None
 
     def run(self) -> None:
         set_seed(self.seed)
@@ -56,8 +57,8 @@ class RobertaTrainer:
 
         datasets = [load_from_disk(_dir) for _dir in self.dataset_dirs]
         train_dataset = concatenate_datasets([d[SplitKey.train] for d in datasets])
-        eval_dataset = concatenate_datasets([d[SplitKey.valid] for d in datasets])
         test_dataset = concatenate_datasets([d[SplitKey.test] for d in datasets])
+        eval_dataset = concatenate_datasets([d[SplitKey.valid] for d in datasets])
 
         tokenizer: PreTrainedTokenizerFast = AutoTokenizer.from_pretrained(
             self.tokenizer_name
@@ -90,25 +91,29 @@ class RobertaTrainer:
             def __getitem__(self, idx):
                 return self.dataset[idx]
 
+        train_sampler = torch.utils.data.RandomSampler(train_dataset, num_samples=self.sample_size) if self.sample_size else None
         train_loader = DataLoader(
             HFDataset(train_dataset),
-            batch_size=self.training_params.get("per_device_train_batch_size", 8),
+            batch_size=self.training_params.get("train_batch_size", 8),
             shuffle=True,
             collate_fn=data_collator,
-            # sampler=torch.utils.data.RandomSampler(train_dataset, num_samples=1000),
+            sampler=train_sampler
         )
-        # eval_loader = DataLoader(
-        #     HFDataset(eval_dataset),
-        #     batch_size=self.training_params.get("per_device_eval_batch_size", 8),
-        #     shuffle=False,
-        #     collate_fn=data_collator,
-        # )
-        test_loader = DataLoader(
-            HFDataset(test_dataset),
-            batch_size=self.training_params.get("per_device_eval_batch_size", 8),
+        eval_sampler = torch.utils.data.RandomSampler(eval_dataset, num_samples=self.sample_size) if self.sample_size else None
+        eval_loader = DataLoader(
+            HFDataset(eval_dataset),
+            batch_size=self.training_params.get("eval_batch_size", 8),
             shuffle=False,
             collate_fn=data_collator,
-            # sampler=torch.utils.data.RandomSampler(test_dataset, num_samples=1000),
+            sampler=eval_sampler
+        )
+        test_sampler = torch.utils.data.RandomSampler(test_dataset, num_samples=self.sample_size) if self.sample_size else None
+        test_loader = DataLoader(
+            HFDataset(test_dataset),
+            batch_size=self.training_params.get("eval_batch_size", 8),
+            shuffle=False,
+            collate_fn=data_collator,
+            sampler=test_sampler
         )
 
         # Setup device and model
@@ -130,8 +135,8 @@ class RobertaTrainer:
         # Optimizer
         no_decay = ["bias", "LayerNorm.weight"]
         # Split the model parameters into two groups, one with weight decay and one without.
-        # The parameters with weight decay are the ones that are not bias or layernorm weights.
-        # The parameters without weight decay are the bias and layernorm weights.
+        # The parameters with weight decay are the ones that are not bias or layer-norm weights.
+        # The parameters without weight decay are the bias and layer-norm weights.
         # This is a common practice in many transformer models.
         optimizer_grouped_parameters = [
             {
@@ -149,7 +154,7 @@ class RobertaTrainer:
         optimizer = torch.optim.AdamW(
             optimizer_grouped_parameters, 
             lr=learning_rate,
-            eps=self.training_params.get("adam_epsilon", 1e-8),
+            eps=self.training_params.get("adam_epsilon", 1e-6),
             betas=self.training_params.get("adam_betas", (0.9, 0.98))
         )
 
@@ -241,7 +246,7 @@ class RobertaTrainer:
                     optimizer.zero_grad()
                     scheduler.step()
                     global_step += 1
-            
+
             # Calculate average epoch loss
             avg_epoch_loss = epoch_loss / len(train_loader)
             self.logger.info(f"Epoch {epoch+1} loss: {avg_epoch_loss:.4f}")
@@ -269,6 +274,24 @@ class RobertaTrainer:
                     'scaler_state_dict': scaler.state_dict(),
                     'loss': avg_epoch_loss,
                 }, checkpoint_path)
+
+            # Evaluation with validation set
+            model.eval()
+            eval_loss = 0.0
+            with torch.no_grad():
+                for batch in tqdm(eval_loader, desc=f"Evaluating (epoch {epoch + 1})"):
+                    batch = {k: v.to(device) for k, v in batch.items()}
+                    outputs = model(**batch)
+                    loss = outputs[0] if isinstance(outputs, tuple) else outputs.loss
+                    if hasattr(loss, 'mean'):
+                        loss = loss.mean()
+                    eval_loss += loss.item()
+            avg_eval_loss = eval_loss / len(eval_loader)
+            self.logger.info(f"Epoch {epoch + 1} eval loss: {avg_eval_loss:.4f}")
+            if "WANDB_API_KEY" in os.environ:
+                import wandb
+                wandb.log({"eval/loss": avg_eval_loss, "epoch": epoch + 1})
+            model.train()
 
         # Evaluation loop
         model.eval()
@@ -353,7 +376,10 @@ class Phi3Trainer:
 
         trainer.train(resume_from_checkpoint=self.resume)
 
-        metrics = trainer.evaluate(eval_dataset=test_dataset, metric_key_prefix="test")
+        metrics = trainer.evaluate(
+            eval_dataset=test_dataset,
+            metric_key_prefix="test"
+        )
 
         with open(self.metrics_file, "w") as f:
             json.dump(metrics, f, indent=2)

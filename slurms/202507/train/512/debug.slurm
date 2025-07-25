@@ -18,12 +18,13 @@ module load devel/cuda
 
 srun --container-image=/netscratch/$USER/enroot/nvcr.io_nvidia_pytorch_24.06-py3-pretrain_with_sotaro.sqsh \
     --container-mounts=/netscratch:/netscratch,$HOME:$HOME \
-    --container-workdir=/netscratch/lfoppiano/scilons/roberta-pretrain \
+    --container-workdir=/netscratch/$USER/scilons/roberta-pretrain \
     --export=ALL \
     ./.venv/bin/python -m roberta_pretrain.commands.train \
     --seed 1122 \
     --config ./configs/training.toml \
-    --tokenizer "scilons/sciroberta" \
-    --datasets "./datasets/202506/no_truncation_sciroberta_tokenizer/1" \
-    --checkpoint ./outputs/202506/debug/checkpoint \
-    --output ./outputs/202506/debug/model
+    --sample-size 1000 \
+    --tokenizer "scilons/sciroberta-tokenizer-v3" \
+    --datasets "./datasets/202507/512_roberta_base" \
+    --checkpoint ./outputs/202507/debug/checkpoint \
+    --output ./outputs/202507/debug/model
