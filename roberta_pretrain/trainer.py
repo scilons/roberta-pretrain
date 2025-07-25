@@ -95,7 +95,7 @@ class RobertaTrainer:
         train_loader = DataLoader(
             HFDataset(train_dataset),
             batch_size=self.training_params.get("train_batch_size", 8),
-            shuffle=True,
+            shuffle=True if train_sampler is None else False,
             collate_fn=data_collator,
             sampler=train_sampler
         )
