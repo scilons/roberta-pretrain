@@ -1,5 +1,6 @@
 import json
 import os
+from multiprocessing import cpu_count
 
 import torch
 from collections.abc import Mapping
@@ -98,7 +99,10 @@ class RobertaTrainer:
             shuffle=True if train_sampler is None else False,
             collate_fn=data_collator,
             sampler=train_sampler,
-            num_workers=8
+            num_workers=cpu_count() - 1,
+            pin_memory=True,  # Add this for faster GPU transfer
+            prefetch_factor=2,  # Add this for better performance
+            persistent_workers=True
         )
         eval_sampler = torch.utils.data.RandomSampler(eval_dataset, num_samples=self.sample_size) if self.sample_size else None
         eval_loader = DataLoader(
@@ -107,7 +111,10 @@ class RobertaTrainer:
             shuffle=False,
             collate_fn=data_collator,
             sampler=eval_sampler,
-            num_workers=8
+            num_workers=cpu_count() - 1,
+            pin_memory=True,  # Add this for faster GPU transfer
+            prefetch_factor=2,  # Add this for better performance
+            persistent_workers=True
         )
         test_sampler = torch.utils.data.RandomSampler(test_dataset, num_samples=self.sample_size) if self.sample_size else None
         test_loader = DataLoader(
@@ -116,7 +123,10 @@ class RobertaTrainer:
             shuffle=False,
             collate_fn=data_collator,
             sampler=test_sampler,
-            num_workers=8
+            num_workers=cpu_count() - 1,
+            pin_memory=True,  # Add this for faster GPU transfer
+            prefetch_factor=2,  # Add this for better performance
+            persistent_workers=True
         )
 
         # Setup device and model
