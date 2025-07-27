@@ -2,7 +2,7 @@
 #SBATCH --mail-user=lufo02@dfki.de
 #SBATCH --partition=A100-80GB,H100,H200
 #SBATCH --ntasks=1
-#SBATCH --time=72:00:00
+#SBATCH --time=50:00:00
 #SBATCH --mem=240gb
 #SBATCH --gres=gpu:2
 #SBATCH --nodes=1
