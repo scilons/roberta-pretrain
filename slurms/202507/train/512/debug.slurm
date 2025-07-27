@@ -6,7 +6,6 @@
 #SBATCH --mem=240gb
 #SBATCH --gres=gpu:2
 #SBATCH --nodes=1
-#SBATCH --ntasks-per-node=2
 #SBATCH --cpus-per-task=32
 #SBATCH --mail-type=ALL
 #SBATCH --output=logs/train_debug.out
