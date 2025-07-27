@@ -123,10 +123,12 @@ class RobertaTrainer:
         device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
         # device = torch.device("mps" if torch.backends.mps.is_available() else "cpu")
         if torch.cuda.device_count() > 1:
-            torch.distributed.init_process_group(backend="nccl")
-            model = torch.nn.parallel.DistributedDataParallel(model.to(device))
-        else:
-            model = model.to(device)
+            model = torch.nn.DataParallel(model)
+        model.to(device)
+        #     torch.distributed.init_process_group(backend="nccl")
+        #     model = torch.nn.parallel.DistributedDataParallel(model.to(device))
+        # else:
+        #     model = model.to(device)
 
         # Setup mixed precision training
         scaler = torch.cuda.amp.GradScaler(enabled=self.training_params.get("fp16", False))
