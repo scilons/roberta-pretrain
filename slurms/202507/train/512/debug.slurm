@@ -20,7 +20,9 @@ srun --container-image=/netscratch/$USER/enroot/nvcr.io_nvidia_pytorch_24.06-py3
     --container-mounts=/netscratch:/netscratch,$HOME:$HOME \
     --container-workdir=/netscratch/$USER/scilons/roberta-pretrain \
     --export=ALL \
-    ./.venv/bin/python -m roberta_pretrain.commands.train \
+    ./.venv/bin/torchrun \
+    --nproc_per_node=2 \
+    -m roberta_pretrain.commands.train \
     --seed 1122 \
     --config ./configs/training.toml \
     --sample-size 1000 \
