@@ -92,6 +92,8 @@ class RobertaTrainer:
             def __getitem__(self, idx):
                 return self.dataset[idx]
 
+        num_workers = min(16, cpu_count())
+
         train_sampler = torch.utils.data.RandomSampler(train_dataset, num_samples=self.sample_size) if self.sample_size else None
         train_loader = DataLoader(
             HFDataset(train_dataset),
@@ -99,7 +101,7 @@ class RobertaTrainer:
             shuffle=True if train_sampler is None else False,
             collate_fn=data_collator,
             sampler=train_sampler,
-            num_workers=cpu_count() - 1,
+            num_workers=num_workers,
             pin_memory=True,  # Add this for faster GPU transfer
             prefetch_factor=2,  # Add this for better performance
             persistent_workers=True
@@ -111,7 +113,7 @@ class RobertaTrainer:
             shuffle=False,
             collate_fn=data_collator,
             sampler=eval_sampler,
-            num_workers=cpu_count() - 1,
+            num_workers=num_workers,
             pin_memory=True,  # Add this for faster GPU transfer
             prefetch_factor=2,  # Add this for better performance
             persistent_workers=True
@@ -123,7 +125,7 @@ class RobertaTrainer:
             shuffle=False,
             collate_fn=data_collator,
             sampler=test_sampler,
-            num_workers=cpu_count() - 1,
+            num_workers=num_workers,
             pin_memory=True,  # Add this for faster GPU transfer
             prefetch_factor=2,  # Add this for better performance
             persistent_workers=True
@@ -226,7 +228,7 @@ class RobertaTrainer:
                 with torch.cuda.amp.autocast(enabled=self.training_params.get("fp16", False)):
                     outputs = model(**batch)
 
-                    loss = outputs.loss
+                    loss = outputs[0] if isinstance(outputs, tuple) else outputs.loss
                     if loss.dim() > 0:
                         loss = loss.mean()
                     
@@ -300,7 +302,7 @@ class RobertaTrainer:
                     batch = {k: v.to(device) for k, v in batch.items()}
                     outputs = model(**batch)
                     loss = outputs[0] if isinstance(outputs, tuple) else outputs.loss
-                    if hasattr(loss, 'mean'):
+                    if loss.dim() > 0:  # Same check as training loop
                         loss = loss.mean()
                     eval_loss += loss.item()
             avg_eval_loss = eval_loss / len(eval_loader)
@@ -317,15 +319,9 @@ class RobertaTrainer:
             for batch in tqdm(test_loader, desc="Evaluating"):
                 batch = {k: v.to(device) for k, v in batch.items()}
                 outputs = model(**batch)
-                
-                # Handle DataParallel output consistently with training
-                if isinstance(outputs, tuple):
-                    loss = outputs[0]  # First element is the loss
-                else:
-                    loss = outputs.loss
-                
-                # Ensure loss is a scalar
-                if hasattr(loss, 'mean'):
+
+                loss = outputs[0] if isinstance(outputs, tuple) else outputs.loss
+                if loss.dim() > 0:  # Same check as training loop
                     loss = loss.mean()
                     
                 total_loss += loss.item()
