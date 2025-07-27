@@ -97,7 +97,8 @@ class RobertaTrainer:
             batch_size=self.training_params.get("train_batch_size", 8),
             shuffle=True if train_sampler is None else False,
             collate_fn=data_collator,
-            sampler=train_sampler
+            sampler=train_sampler,
+            num_workers=8
         )
         eval_sampler = torch.utils.data.RandomSampler(eval_dataset, num_samples=self.sample_size) if self.sample_size else None
         eval_loader = DataLoader(
@@ -105,7 +106,8 @@ class RobertaTrainer:
             batch_size=self.training_params.get("eval_batch_size", 8),
             shuffle=False,
             collate_fn=data_collator,
-            sampler=eval_sampler
+            sampler=eval_sampler,
+            num_workers=8
         )
         test_sampler = torch.utils.data.RandomSampler(test_dataset, num_samples=self.sample_size) if self.sample_size else None
         test_loader = DataLoader(
@@ -113,7 +115,8 @@ class RobertaTrainer:
             batch_size=self.training_params.get("eval_batch_size", 8),
             shuffle=False,
             collate_fn=data_collator,
-            sampler=test_sampler
+            sampler=test_sampler,
+            num_workers=8
         )
 
         # Setup device and model
