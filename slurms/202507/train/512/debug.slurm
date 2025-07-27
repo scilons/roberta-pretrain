@@ -1,7 +1,6 @@
 #!/bin/bash
 #SBATCH --mail-user=lufo02@dfki.de
 #SBATCH --partition=A100-80GB,H100,H200
-#SBATCH --ntasks=2
 #SBATCH --time=05:00:00
 #SBATCH --mem=240gb
 #SBATCH --gres=gpu:2
