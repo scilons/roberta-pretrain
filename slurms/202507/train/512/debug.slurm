@@ -6,7 +6,7 @@
 #SBATCH --mem=240gb
 #SBATCH --gres=gpu:2
 #SBATCH --nodes=1
-#SBATCH --cpus-per-task=32
+#SBATCH --cpus-per-task=16
 #SBATCH --mail-type=ALL
 #SBATCH --output=logs/train_debug.out
 #SBATCH --error=logs/train_debug.err
@@ -22,6 +22,7 @@ srun --container-image=/netscratch/$USER/enroot/nvcr.io_nvidia_pytorch_24.06-py3
     --container-workdir=/netscratch/$USER/scilons/roberta-pretrain \
     --export=ALL \
     ./.venv/bin/torchrun \
+    --master_port=29510 \
     --nproc_per_node=2 \
     -m roberta_pretrain.commands.train \
     --seed 1122 \
