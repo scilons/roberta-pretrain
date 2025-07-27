@@ -25,6 +25,6 @@ srun --container-image=/netscratch/$USER/enroot/nvcr.io_nvidia_pytorch_24.06-py3
     --config ./configs/training.toml \
     --sample-size 1000 \
     --tokenizer "scilons/sciroberta-tokenizer-v3" \
-    --datasets "./datasets/202507/512_roberta_base" \
+    --datasets "./datasets/202507/512_sciroberta" \
     --checkpoint ./outputs/202507/debug/checkpoint \
     --output ./outputs/202507/debug/model

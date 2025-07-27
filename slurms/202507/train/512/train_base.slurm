@@ -23,7 +23,7 @@ srun --container-image=/netscratch/$USER/enroot/nvcr.io_nvidia_pytorch_24.06-py3
     ./.venv/bin/python -m roberta_pretrain.commands.train \
     --seed 1122 \
     --config ./configs/training.toml \
-    --tokenizer "FacebookFacebookAI/roberta-base" \
+    --tokenizer "FacebookAI/roberta-base" \
     --datasets "./datasets/202507/512_roberta_base" \
     --checkpoint ./outputs/202507/checkpoint \
     --output ./outputs/202507/model
