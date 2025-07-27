@@ -228,7 +228,7 @@ class RobertaTrainer:
                 with torch.cuda.amp.autocast(enabled=self.training_params.get("fp16", False)):
                     outputs = model(**batch)
 
-                    loss = outputs[0] if isinstance(outputs, tuple) else outputs.loss
+                    loss = outputs.loss
                     if loss.dim() > 0:
                         loss = loss.mean()
                     
@@ -273,26 +273,35 @@ class RobertaTrainer:
                 import wandb
                 wandb.log({"train/epoch_loss": avg_epoch_loss, "epoch": epoch+1})
             
-            # Save checkpoint
+
             if avg_epoch_loss < best_loss:
                 best_loss = avg_epoch_loss
-                model_to_save = model.module if hasattr(model, 'module') else model
-                model_to_save.save_pretrained(self.model_dir)
-                tokenizer.save_pretrained(self.model_dir)
-                self.logger.info(f"New best model saved with loss: {best_loss:.4f}")
+
+            model_to_save = model.module if hasattr(model, 'module') else model
+            model_to_save.save_pretrained(self.model_dir)
+            tokenizer.save_pretrained(self.model_dir)
+            self.logger.info(f"New best model saved with loss: {best_loss:.4f}")
             
             # Save training state
             if self.checkpoint_dir:
                 os.makedirs(self.checkpoint_dir, exist_ok=True)
-                checkpoint_path = os.path.join(self.checkpoint_dir, f"checkpoint_{epoch}_{step}.pt")
-                torch.save({
+                # Save latest checkpoint (overwrite each time)
+                latest_checkpoint_path = os.path.join(self.checkpoint_dir, "checkpoint.pt")
+                # Save epoch-specific checkpoint (keep all)
+                epoch_checkpoint_path = os.path.join(self.checkpoint_dir, f"checkpoint_epoch_{epoch + 1}.pt")
+
+                checkpoint_data = {
                     'epoch': epoch + 1,
                     'model_state_dict': model.state_dict(),
                     'optimizer_state_dict': optimizer.state_dict(),
                     'scheduler_state_dict': scheduler.state_dict(),
                     'scaler_state_dict': scaler.state_dict(),
                     'loss': avg_epoch_loss,
-                }, checkpoint_path)
+                    'global_step': global_step
+                }
+
+                torch.save(checkpoint_data, latest_checkpoint_path)
+                torch.save(checkpoint_data, epoch_checkpoint_path)
 
             # Evaluation with validation set
             model.eval()
@@ -301,7 +310,7 @@ class RobertaTrainer:
                 for batch in tqdm(eval_loader, desc=f"Evaluating (epoch {epoch + 1})"):
                     batch = {k: v.to(device) for k, v in batch.items()}
                     outputs = model(**batch)
-                    loss = outputs[0] if isinstance(outputs, tuple) else outputs.loss
+                    loss = outputs.loss
                     if loss.dim() > 0:  # Same check as training loop
                         loss = loss.mean()
                     eval_loss += loss.item()
@@ -320,7 +329,7 @@ class RobertaTrainer:
                 batch = {k: v.to(device) for k, v in batch.items()}
                 outputs = model(**batch)
 
-                loss = outputs[0] if isinstance(outputs, tuple) else outputs.loss
+                loss = outputs.loss
                 if loss.dim() > 0:  # Same check as training loop
                     loss = loss.mean()
                     
