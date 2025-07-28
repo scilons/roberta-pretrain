@@ -1,16 +1,16 @@
 #!/bin/bash
 #SBATCH --mail-user=lufo02@dfki.de
-#SBATCH --partition=A100-80GB,H100,H200
+#SBATCH --partition=A100-80GB
 #SBATCH --ntasks=1
-#SBATCH --time=48:00:00
+#SBATCH --time=72:00:00
 #SBATCH --mem=240gb
 #SBATCH --gres=gpu:2
 #SBATCH --nodes=1
 #SBATCH --ntasks-per-node=1
 #SBATCH --cpus-per-task=32
 #SBATCH --mail-type=ALL
-#SBATCH --output=logs/train.out
-#SBATCH --error=logs/train.err
+#SBATCH --output=logs/train_base.out
+#SBATCH --error=logs/train_base.err
 
 export PYTHONPATH="."
 export CUBLAS_WORKSPACE_CONFIG=:4096:8
