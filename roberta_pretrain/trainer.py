@@ -179,18 +179,19 @@ class RobertaTrainer:
 
         # Learning rate scheduler
         num_training_steps = (len(train_loader) // gradient_accumulation_steps) * num_epochs
+        warmup_steps = int(0.1 * num_training_steps)
 
         warmup_scheduler = torch.optim.lr_scheduler.LinearLR(
             optimizer,
-            start_factor=0.1,
+            start_factor=0.01,  # Start from 1% instead of 10% for smoother transition
             end_factor=1.0,
-            total_iters=int(0.1 * num_training_steps)
+            total_iters=warmup_steps
         )
 
         # Then create the cosine annealing scheduler
         cosine_scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(
             optimizer,
-            T_max=num_training_steps - int(0.1 * num_training_steps),
+            T_max=num_training_steps - warmup_steps,
             eta_min=self.training_params.get("min_lr", 0.0)
         )
 
@@ -198,7 +199,7 @@ class RobertaTrainer:
         scheduler = torch.optim.lr_scheduler.SequentialLR(
             optimizer,
             schedulers=[warmup_scheduler, cosine_scheduler],
-            milestones=[int(0.1 * num_training_steps)]
+            milestones=[warmup_steps]
         )
         
         # Load checkpoint if resuming
@@ -231,13 +232,13 @@ class RobertaTrainer:
                     loss = outputs.loss
                     if loss.dim() > 0:
                         loss = loss.mean()
-                    
+
                     # Scale loss for gradient accumulation
                     loss = loss / gradient_accumulation_steps
 
                 scaler.scale(loss).backward()
 
-                # Get the scalar loss value for logging
+                # Get the scalar loss value for logging (unscaled)
                 loss_value = loss.item() * gradient_accumulation_steps
                 epoch_loss += loss_value
                 
@@ -258,7 +259,7 @@ class RobertaTrainer:
                     if max_grad_norm > 0:
                         scaler.unscale_(optimizer)
                         torch.nn.utils.clip_grad_norm_(model.parameters(), max_grad_norm)
-                    
+
                     # Optimizer step
                     scaler.step(optimizer)
                     scaler.update()
