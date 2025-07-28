@@ -43,6 +43,16 @@ python -m roberta_pretrain.commands.train \
     --output model
 ```
 
+```bash
+python -m roberta_pretrain.commands.train \
+    --seed 0 \
+    --config configs/training.toml \
+    --tokenizer "scilons/sciroberta-tokenizer-v3" \
+    --dataset ./dataset \
+    --checkpoint checkpoints \
+    --output model
+```
+
 Notes
 
 - Customize `configs/training.toml` to change training configurations
