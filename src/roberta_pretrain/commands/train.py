@@ -150,6 +150,7 @@ if __name__ == "__main__":
     logger = get_logger()
     config = parse_args(logger)
     wandb_init = wandb.init(
+        entity="lfoppiano",
         project="Scilons",
         config=config,
     )
