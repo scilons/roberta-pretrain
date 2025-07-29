@@ -1,6 +1,7 @@
 import json
 import os.path
 import tomllib
+import wandb
 from argparse import ArgumentParser
 from collections.abc import Mapping
 from dataclasses import asdict, dataclass
@@ -148,4 +149,8 @@ def run(config: Config, logger: Logger) -> None:
 if __name__ == "__main__":
     logger = get_logger()
     config = parse_args(logger)
+    wandb_init = wandb.init(
+        project="Scilons",
+        config=config,
+    )
     run(config, logger)

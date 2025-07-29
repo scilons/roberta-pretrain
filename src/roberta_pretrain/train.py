@@ -73,6 +73,7 @@ class RobertaTrainer:
             seed=self.seed,
             output_dir=self.checkpoint_dir,
             save_safetensors=False,
+            report_to="wandb",
             **self.training_params,
         )
         trainer = Trainer(
