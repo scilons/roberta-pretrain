@@ -6,8 +6,8 @@
 #SBATCH --partition=batch,V100-16GB,V100-32GB
 #SBATCH --mem=300gb
 #SBATCH --cpus-per-task=32
-#SBATCH --output=logs/slurm3_512.out
-#SBATCH --error=logs/slurm3_512.err
+#SBATCH --output=logs/slurm1_512.out
+#SBATCH --error=logs/slurm1_512.err
 
 export PYTHONPATH="."
 export CUBLAS_WORKSPACE_CONFIG=:4096:8
@@ -19,8 +19,8 @@ srun --container-image=/netscratch/$USER/enroot/nvcr.io_nvidia_pytorch_24.06-py3
     --container-mounts=/netscratch:/netscratch,$HOME:$HOME \
     --container-workdir=/netscratch/$USER/scilons/roberta-pretrain \
     --export=ALL \
-    ./.venv/bin/python -m roberta_pretrain.commands.dataset \
-    --dataset "scilons/texts_pq_4-deduped-Eng_Latn:40-60" \
+    ./.venv/bin/python src/roberta_pretrain/commands/dataset \
+    --dataset-with-range "scilons/texts_pq_4-deduped-Eng_Latn" \
     --tokenizer "FacebookAI/roberta-base" \
-    --output-dir ./datasets/202507/512_roberta_base/3/ \
+    --output-dir ./datasets/202507/512_roberta_base/1/ \
     --max-length 512
