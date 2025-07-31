@@ -23,3 +23,4 @@ eval_strategy = "steps"
 eval_steps = 10_000
 save_steps = 10_000
 logging_steps = 500
+ddp_find_unused_parameters=false
