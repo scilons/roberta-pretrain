@@ -4,11 +4,11 @@
 max_position_embeddings = 514
 
 [training]
-# 2 GPUs * 64 * 2 grad accumulation = 256
-per_device_train_batch_size = 128
-per_device_eval_batch_size = 128
-max_steps = 480_000
-warmup_steps = 10_000
+# 2 GPUs * 256 * 2 grad accumulation = 1024
+per_device_train_batch_size = 256
+per_device_eval_batch_size = 256
+max_steps = 240_000
+warmup_steps = 2_400
 learning_rate = 1e-4
 weight_decay = 0.1
 adam_beta1 = 0.9
@@ -20,8 +20,9 @@ torch_compile = true
 load_best_model_at_end = true
 greater_is_better = false
 eval_strategy = "steps"
-eval_steps = 10_000
-save_steps = 10_000
+eval_steps = 5_000
+save_steps = 5_000
 logging_steps = 500
-ddp_find_unused_parameters=false
-dataloader_num_workers = 8
+
+ddp_find_unused_parameters = false
+dataloader_num_workers = 16 #(32/2 CPUs)

@@ -16,12 +16,13 @@ export PYTHONPATH="."
 export CUBLAS_WORKSPACE_CONFIG=:4096:8
 export HF_HOME="./.cache/huggingface/"
 module load devel/cuda
+export WANDB_WANDB_API_KEY=7e9b51c4cbc101c05bb488b6522bd169b670faae
 
 srun --container-image=/netscratch/fbarth/enroot/roberta-image.sqsh \
     --container-mounts=/netscratch:/netscratch,$HOME:$HOME \
     --container-workdir=/netscratch/$USER/scilons/roberta-pretrain \
     --export=ALL \
-    ./.venv/bin/python src/roberta_pretrain/commands/train.py \
+    ./.venv/bin/torchrun --nnodes 1 --nproc_per_node 2  src/roberta_pretrain/commands/train.py \
     --seed 1122 \
     --config ./configs/training.toml \
     --tokenizer "scilons/sciroberta-tokenizer-v3" \
