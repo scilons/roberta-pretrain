@@ -27,6 +27,6 @@ srun --container-image=/netscratch/fbarth/enroot/roberta-image.sqsh \
     --config ./configs/training.toml \
     --tokenizer "FacebookAI/roberta-base" \
     --datasets "./datasets/202507/512_roberta_base" \
-    --checkpoint ./outputs/202507/checkpoint \
-    --output ./outputs/202507/model
+    --checkpoint ./outputs/202507b/checkpoint \
+    --output ./outputs/202507b/model
 
