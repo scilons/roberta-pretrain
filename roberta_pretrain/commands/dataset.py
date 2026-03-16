@@ -1,7 +1,8 @@
 from argparse import ArgumentParser
 from dataclasses import dataclass
+from multiprocessing import cpu_count
 
-from roberta_pretrain.dataset import DatasetBuilder, DatasetWithRange
+from roberta_pretrain.dataset import DatasetBuilder, DatasetWithRange, SplitKey
 
 
 @dataclass(frozen=True)
@@ -9,7 +10,10 @@ class Config:
     dataset_with_range: DatasetWithRange
     tokenizer_name: str
     dataset_dir: str
-    max_length: int | None
+    max_length: int
+    stride: int
+    split: SplitKey = None
+    num_workers: int = cpu_count()
 
 
 def parse_args() -> Config:
@@ -18,9 +22,11 @@ def parse_args() -> Config:
         "--dataset-with-range",
         type=DatasetWithRange.parse_args,
         required=True,
-        help="example: dataset_name:10-20."
+        help="can be both a dataset name or with ranges. "
+             "example: dataset_name:10-20."
         + "This will take from 10% to 20% of the dataset.",
     )
+
     parser.add_argument(
         "--tokenizer",
         type=str,
@@ -36,10 +42,32 @@ def parse_args() -> Config:
     parser.add_argument(
         "--max-length",
         type=int,
-        default=None,
-        required=False,
+        required=True,
         help="number of max length.",
     )
+    parser.add_argument(
+        "--split",
+        type=str,
+        required=False,
+        default=None,
+        help="Split of the dataset to process.",
+    )
+    parser.add_argument(
+        "--stride",
+        type=int,
+        default=0,
+        required=False,
+        help="Stride size for sliding window tokenizer. "
+        " Set zero or keep it unspecified not to do sliding window.",
+    )
+    parser.add_argument(
+        "--num-workers",
+        type=int,
+        default=cpu_count(),
+        required=False,
+        help="Number of workers to use for tokenization.",
+    )
+
     args = parser.parse_args()
 
     return Config(
@@ -47,6 +75,9 @@ def parse_args() -> Config:
         tokenizer_name=args.tokenizer,
         dataset_dir=args.output_dir,
         max_length=args.max_length,
+        stride=args.stride,
+        split=args.split,
+        num_workers=args.num_workers
     )
 
 
@@ -56,6 +87,9 @@ def run(config: Config) -> None:
         tokenizer_name=config.tokenizer_name,
         dataset_dir=config.dataset_dir,
         max_length=config.max_length,
+        stride=config.stride,
+        split=config.split,
+        num_workers=config.num_workers,
     )
     builder.run()
 

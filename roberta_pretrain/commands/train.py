@@ -7,7 +7,7 @@ from dataclasses import asdict, dataclass
 from logging import Logger
 from typing import Any, cast
 
-from roberta_pretrain.train import Phi3Trainer, RobertaTrainer
+from roberta_pretrain.trainer import Phi3Trainer, RobertaTrainer
 from roberta_pretrain.utils import get_logger
 
 
@@ -21,6 +21,7 @@ class Config:
     params: Mapping[str, Any]
     masking_prob: float
     resume: bool
+    sample_size: int | None = None
     is_phi3: bool = False
     metric_filename: str = "metrics.json"
 
@@ -61,7 +62,10 @@ def parse_args(logger: Logger) -> Config:
         help="a list of directory paths to a tokenized dataset",
     )
     parser.add_argument(
-        "--checkpoint", type=str, required=True, help="a checkpoint directory path"
+        "--checkpoint",
+        type=str,
+        required=True,
+        help="a checkpoint directory path"
     )
     parser.add_argument(
         "--output",
@@ -87,6 +91,12 @@ def parse_args(logger: Logger) -> Config:
         action="store_true",
         help="Use Phi3 model",
     )
+    parser.add_argument(
+        "--sample-size",
+        default=None,
+        type=int,
+        help="The number of samples to use for training. If not set, all samples will be used."
+    )
 
     args = parser.parse_args()
 
@@ -106,6 +116,7 @@ def parse_args(logger: Logger) -> Config:
         params=params,
         masking_prob=args.masking_prob,
         resume=args.resume,
+        sample_size=args.sample_size,
         is_phi3=args.is_phi3,
     )
 
@@ -125,6 +136,7 @@ def run(config: Config, logger: Logger) -> None:
             checkpoint_dir=config.checkpoint_dir,
             masking_prob=config.masking_prob,
             metrics_file=config.metric_file,
+            sample_size=config.sample_size,
             resume=config.resume,
             logger=logger,
         )
