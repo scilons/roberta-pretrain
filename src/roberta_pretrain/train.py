@@ -39,6 +39,7 @@ class RobertaTrainer:
     metrics_file: str
     resume: bool
     logger: Logger
+    report_to: str = "none"
 
     def run(self) -> None:
         set_seed(self.seed)
@@ -73,6 +74,7 @@ class RobertaTrainer:
             seed=self.seed,
             output_dir=self.checkpoint_dir,
             save_safetensors=False,
+            report_to=self.report_to,
             **self.training_params,
         )
         trainer = Trainer(
@@ -107,6 +109,7 @@ class Phi3Trainer:
     metrics_file: str
     resume: bool
     logger: Logger
+    report_to: str = "none"
 
     def run(self) -> None:
         set_seed(self.seed)
@@ -131,6 +134,7 @@ class Phi3Trainer:
             seed=self.seed,
             output_dir=self.checkpoint_dir,
             save_safetensors=False,
+            report_to=self.report_to,
             **self.training_params,
         )
         trainer = Trainer(

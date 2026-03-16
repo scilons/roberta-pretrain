@@ -23,6 +23,8 @@ class Config:
     resume: bool
     is_phi3: bool = False
     metric_filename: str = "metrics.json"
+    wandb_project: str | None = None
+    wandb_entity: str | None = None
 
     def pretty(self) -> str:
         content = json.dumps(asdict(self), indent=2)
@@ -87,6 +89,18 @@ def parse_args(logger: Logger) -> Config:
         action="store_true",
         help="Use Phi3 model",
     )
+    parser.add_argument(
+        "--wandb-project",
+        type=str,
+        default=None,
+        help="Weights & Biases project name (enables W&B logging)",
+    )
+    parser.add_argument(
+        "--wandb-entity",
+        type=str,
+        default=None,
+        help="Weights & Biases entity/team name",
+    )
 
     args = parser.parse_args()
 
@@ -107,11 +121,15 @@ def parse_args(logger: Logger) -> Config:
         masking_prob=args.masking_prob,
         resume=args.resume,
         is_phi3=args.is_phi3,
+        wandb_project=args.wandb_project,
+        wandb_entity=args.wandb_entity,
     )
 
 
 def run(config: Config, logger: Logger) -> None:
     logger.info(config.pretty())
+
+    report_to = "wandb" if config.wandb_project else "none"
 
     trainer: RobertaTrainer | Phi3Trainer
     if not config.is_phi3:
@@ -126,6 +144,7 @@ def run(config: Config, logger: Logger) -> None:
             masking_prob=config.masking_prob,
             metrics_file=config.metric_file,
             resume=config.resume,
+            report_to=report_to,
             logger=logger,
         )
     else:
@@ -140,6 +159,7 @@ def run(config: Config, logger: Logger) -> None:
             masking_prob=config.masking_prob,
             metrics_file=config.metric_file,
             resume=config.resume,
+            report_to=report_to,
             logger=logger,
         )
     trainer.run()
@@ -148,4 +168,14 @@ def run(config: Config, logger: Logger) -> None:
 if __name__ == "__main__":
     logger = get_logger()
     config = parse_args(logger)
+
+    if config.wandb_project:
+        import wandb
+
+        wandb.init(
+            entity=config.wandb_entity,
+            project=config.wandb_project,
+            config=config,
+        )
+
     run(config, logger)

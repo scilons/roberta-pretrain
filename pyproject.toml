@@ -1,7 +1,7 @@
 [project]
 name = "roberta-pretrain"
 version = "0.1.0"
-authors = []
+description = "Pre-training pipeline for RoBERTa masked language models on custom datasets"
 requires-python = "==3.11.*"
 readme = {"file" = "README.md", "content-type" = "text/markdown"}
 dependencies = [
@@ -10,6 +10,8 @@ dependencies = [
     "datasets>=2.17.1",
     "torch==2.2.2",
     "accelerate>=0.27.2",
+    "wandb>=0.21.0",
+    "setuptools>=80.9.0"
 ]
 
 [tool.black]
@@ -75,8 +77,6 @@ dev-dependencies = [
     "pytest>=8.3.3",
     "ruff>=0.7.0",
     "ruff-lsp>=0.0.58",
-    "neovim>=0.3.1",
     "isort>=5.13.2",
-    "null>=0.6.1",
     "pytest-cov>=5.0.0",
 ]
