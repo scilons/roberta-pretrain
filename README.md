@@ -70,7 +70,7 @@ python -m roberta_pretrain.commands.train \
 - `--masking-prob` — (optional, default 0.15) MLM masking probability
 - `--resume` — (optional) Resume training from the latest checkpoint
 - `--is-phi3` — (optional) Train a Phi-3 causal LM instead of RoBERTa
-- `--wandb-project` — (optional) Weights & Biases project name
+- `--wandb-project` — (optional) Weights & Biases project name (enables W&B logging)
 - `--wandb-entity` — (optional) Weights & Biases entity/team name
 
 ### Quick test with a small model
@@ -166,4 +166,4 @@ slurms/                     # Example SLURM job scripts
 
 ## License
 
-TBD
+Apache License 2.0 — see [LICENSE](LICENSE) for details.
