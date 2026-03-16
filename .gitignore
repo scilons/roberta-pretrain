@@ -178,3 +178,5 @@ pyrightconfig.json
 # asdf
 .tool-versions
 .idea
+
+wandb
